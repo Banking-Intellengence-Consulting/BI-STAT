@@ -1,0 +1,1673 @@
+<div class="flex w-full min-w-0 flex-col sm:absolute sm:inset-0 sm:overflow-hidden">
+    <mat-drawer-container class="flex-auto sm:h-full">
+        <!-- Drawer -->
+        <mat-drawer class="sm:w-96" [autoFocus]="false" [mode]="drawerMode" [opened]="drawerOpened" #drawer>
+            <!-- Header -->
+            <div class="flex h-24 items-center justify-between border-b bg-white px-8">
+                <div class="text-2xl font-bold tracking-tight text-gray-900">Settings</div>
+                <button mat-icon-button (click)="drawer.close()" class="lg:hidden">
+                    <mat-icon [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                </button>
+            </div>
+
+            <!-- Panel links -->
+            <div class="flex flex-col divide-y">
+                @for (item of panels; track trackByFn($index, item)) {
+                    <button
+                        class="flex w-full items-center px-8 py-6 text-left transition-colors"
+                        [ngClass]="{
+                            'bg-gray-50': selectedPanel === item.id,
+                            'hover:bg-gray-50': selectedPanel !== item.id,
+                        }"
+                        (click)="goToPanel(item.id)"
+                    >
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-lg"
+                                [ngClass]="{
+                                    'bg-primary-50 text-primary-600': selectedPanel === item.id,
+                                    'bg-gray-100 text-gray-600': selectedPanel !== item.id,
+                                }"
+                            >
+                                <mat-icon [svgIcon]="item.icon" class="icon-size-6"></mat-icon>
+                            </div>
+                            <div>
+                                <div
+                                    class="text-base font-medium"
+                                    [ngClass]="{
+                                        'text-gray-900': selectedPanel === item.id,
+                                        'text-gray-700': selectedPanel !== item.id,
+                                    }"
+                                >
+                                    {{ item.title }}
+                                </div>
+                                <div class="mt-1 text-sm text-gray-500">
+                                    {{ item.description }}
+                                </div>
+                            </div>
+                        </div>
+                    </button>
+                }
+            </div>
+        </mat-drawer>
+
+        <!-- Drawer content -->
+        <mat-drawer-content class="flex flex-col">
+            <!-- Main -->
+            <div class="flex-auto px-6 pb-12 pt-9 md:p-8 md:pb-12 lg:p-12">
+                <!-- Panel header -->
+                <div class="mb-8 flex items-center">
+                    <!-- Drawer toggle -->
+                    <button class="-ml-2 lg:hidden" mat-icon-button (click)="drawer.toggle()">
+                        <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+                    </button>
+
+                    <!-- Panel title -->
+                    <div class="ml-2 text-2xl font-bold tracking-tight text-gray-900 lg:ml-0">
+                        {{ getPanelInfo(selectedPanel).title }}
+                    </div>
+                </div>
+
+                <!-- Load settings panel -->
+                <div class="mt-8">
+                    @switch (selectedPanel) {
+                        <!-- Account -->
+                        @case ('account') {
+                            <div class="w-full max-w-5xl">
+                                <form [formGroup]="accountForm">
+                                    <!-- Account Overview Card -->
+                                    <div class="mb-8 rounded-lg border bg-white p-6 shadow-sm">
+                                        <div class="mb-6 flex items-center justify-between">
+                                            <div>
+                                                <div class="text-2xl font-bold text-gray-900">Account Overview</div>
+                                                <div class="text-secondary mt-1">
+                                                    Your account information and status
+                                                </div>
+                                            </div>
+                                            <div
+                                                [ngClass]="{
+                                                    'rounded-full px-4 py-2 text-sm font-semibold': true,
+                                                    'bg-green-100 text-green-800': accountStatus === 'Active',
+                                                    'bg-red-100 text-red-800': accountStatus === 'Inactive',
+                                                }"
+                                            >
+                                                {{ accountStatus }}
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                                            <!-- Basic Info -->
+                                            <div class="rounded-lg border bg-gray-50 p-4">
+                                                <div class="mb-2 flex items-center">
+                                                    <mat-icon
+                                                        class="mr-2 text-gray-500"
+                                                        [svgIcon]="'heroicons_solid:user'"
+                                                    ></mat-icon>
+                                                    <div class="text-sm font-medium text-gray-500">
+                                                        Basic Information
+                                                    </div>
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <div class="text-xs text-gray-500">Full Name</div>
+                                                        <div class="truncate font-medium">
+                                                            {{ firstName }} {{ lastName }}
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="text-xs text-gray-500">Email</div>
+                                                        <div class="truncate font-medium">
+                                                            {{ email }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Account Status -->
+                                            <div class="rounded-lg border bg-gray-50 p-4">
+                                                <div class="mb-2 flex items-center">
+                                                    <mat-icon
+                                                        class="mr-2 text-gray-500"
+                                                        [svgIcon]="'heroicons_solid:shield-check'"
+                                                    ></mat-icon>
+                                                    <div class="text-sm font-medium text-gray-500">Account Status</div>
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <div class="text-xs text-gray-500">Email Verification</div>
+                                                        <div
+                                                            [ngClass]="{
+                                                                'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium': true,
+                                                                'bg-green-100 text-green-800': isActivated,
+                                                                'bg-red-100 text-red-800': !isActivated,
+                                                            }"
+                                                        >
+                                                            {{ isActivated ? 'Verified' : 'Not Verified' }}
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="text-xs text-gray-500">Created At</div>
+                                                        <div class="font-medium">{{ createdAt }}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Account Management -->
+                                            <div class="rounded-lg border bg-gray-50 p-4">
+                                                <div class="mb-2 flex items-center">
+                                                    <mat-icon
+                                                        class="mr-2 text-gray-500"
+                                                        [svgIcon]="'heroicons_solid:user-group'"
+                                                    ></mat-icon>
+                                                    <div class="text-sm font-medium text-gray-500">
+                                                        Account Management
+                                                    </div>
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <div class="text-xs text-gray-500">Created By</div>
+                                                        <div class="truncate font-medium">{{ createdBy }}</div>
+                                                    </div>
+                                                    <div>
+                                                        <div class="text-xs text-gray-500">Approved By</div>
+                                                        <div class="truncate font-medium">{{ approvedBy }}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Unlocked Features -->
+                                            <div class="rounded-lg border bg-gray-50 p-4">
+                                                <div class="mb-2 flex items-center">
+                                                    <mat-icon
+                                                        class="mr-2 text-gray-500"
+                                                        [svgIcon]="'heroicons_solid:sparkles'"
+                                                    ></mat-icon>
+                                                    <div class="text-sm font-medium text-gray-500">
+                                                        Unlocked Features
+                                                    </div>
+                                                </div>
+                                                <div class="flex flex-wrap gap-1">
+                                                    <span
+                                                        *ngFor="let feature of unlockedFeatures"
+                                                        class="inline-flex items-center rounded bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-800"
+                                                    >
+                                                        {{ feature }}
+                                                    </span>
+                                                    <span
+                                                        *ngIf="unlockedFeatures.length === 0"
+                                                        class="text-xs text-gray-500"
+                                                    >
+                                                        No features unlocked
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Roles & Permissions Card -->
+                                    <div class="rounded-lg border bg-white p-6 shadow-sm">
+                                        <div class="mb-6">
+                                            <div class="text-2xl font-bold text-gray-900">Roles & Permissions</div>
+                                            <div class="text-secondary mt-1">
+                                                Your assigned roles and system permissions
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                            <!-- Roles -->
+                                            <div class="rounded-lg border bg-gray-50 p-4">
+                                                <div class="mb-4 flex items-center">
+                                                    <mat-icon
+                                                        class="mr-2 text-gray-500"
+                                                        [svgIcon]="'heroicons_solid:key'"
+                                                    ></mat-icon>
+                                                    <div class="text-sm font-medium text-gray-500">User Roles</div>
+                                                </div>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <span
+                                                        *ngFor="let role of userRoles"
+                                                        class="inline-flex items-center rounded-full bg-primary-100 px-3 py-1 text-sm font-medium text-primary-800"
+                                                    >
+                                                        {{ role }}
+                                                    </span>
+                                                    <span *ngIf="userRoles.length === 0" class="text-sm text-gray-500">
+                                                        No roles assigned
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Permissions -->
+                                            <div class="rounded-lg border bg-gray-50 p-4">
+                                                <div class="mb-4 flex items-center">
+                                                    <mat-icon
+                                                        class="mr-2 text-gray-500"
+                                                        [svgIcon]="'heroicons_solid:lock-closed'"
+                                                    ></mat-icon>
+                                                    <div class="text-sm font-medium text-gray-500">
+                                                        System Permissions
+                                                    </div>
+                                                </div>
+                                                <div class="flex flex-wrap gap-2">
+                                                    <span
+                                                        *ngFor="let permission of userPermissions"
+                                                        class="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-800"
+                                                    >
+                                                        {{ permission }}
+                                                    </span>
+                                                    <span
+                                                        *ngIf="userPermissions.length === 0"
+                                                        class="text-sm text-gray-500"
+                                                    >
+                                                        No permissions assigned
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        }
+                        <!-- Security -->
+                        @case ('security') {
+                            <div class="w-full max-w-3xl">
+                                <div class="mb-6 w-full">
+                                    <div class="text-xl font-bold">Password Policy</div>
+                                    <div class="text-secondary">Configure your password security requirements</div>
+                                </div>
+
+                                <!-- Add Policy -->
+                                <div class="mb-8 flex items-center gap-4">
+                                    <mat-form-field class="min-w-48 flex-1">
+                                        <mat-label>Select a Policy</mat-label>
+                                        <mat-select [(ngModel)]="selectedPolicy">
+                                            <mat-option *ngFor="let policy of availablePolicies" [value]="policy">
+                                                {{ getPolicyDisplayName(policy.name) }}
+                                            </mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                    <button
+                                        mat-flat-button
+                                        color="primary"
+                                        (click)="addPolicy()"
+                                        [disabled]="!selectedPolicy"
+                                    >
+                                        <mat-icon>add</mat-icon> Add Policy
+                                    </button>
+                                </div>
+
+                                <!-- Policies Grid -->
+                                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                    <mat-card *ngFor="let policy of policies; let i = index" class="p-4">
+                                        <div class="mb-2 flex items-center justify-between">
+                                            <div class="flex items-center gap-2">
+                                                <mat-icon
+                                                    matTooltip="{{ getPolicyDescription(policy.name) }}"
+                                                    color="primary"
+                                                    [svgIcon]="getPolicyIcon(policy.name)"
+                                                ></mat-icon>
+                                                <span class="font-medium">{{ getPolicyDisplayName(policy.name) }}</span>
+                                            </div>
+                                            <button
+                                                mat-icon-button
+                                                color="warn"
+                                                matTooltip="Remove Policy"
+                                                (click)="removePolicy(i)"
+                                            >
+                                                <mat-icon>delete</mat-icon>
+                                            </button>
+                                        </div>
+                                        <div class="flex flex-row items-center justify-center gap-2">
+                                            <!-- Numeric Policy -->
+                                            <ng-container *ngIf="!policy.name.startsWith('not')">
+                                                <button
+                                                    mat-icon-button
+                                                    color="primary"
+                                                    (click)="decreaseValue(i)"
+                                                    [disabled]="policy.value <= 0"
+                                                >
+                                                    <mat-icon>remove</mat-icon>
+                                                </button>
+                                                <mat-form-field class="m-0 w-20" appearance="outline">
+                                                    <input
+                                                        matInput
+                                                        type="number"
+                                                        [(ngModel)]="policy.value"
+                                                        min="0"
+                                                        style="text-align: center"
+                                                    />
+                                                </mat-form-field>
+                                                <button mat-icon-button color="primary" (click)="increaseValue(i)">
+                                                    <mat-icon>add</mat-icon>
+                                                </button>
+                                            </ng-container>
+                                            <!-- Boolean Policy -->
+                                            <ng-container *ngIf="policy.name.startsWith('not')"> </ng-container>
+                                        </div>
+                                    </mat-card>
+                                </div>
+
+                                <!-- Save Button -->
+                                <div class="mt-8 flex justify-end">
+                                    <button mat-flat-button color="primary" (click)="savePolicies()">
+                                        <mat-icon>save</mat-icon> Save Changes
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        @case ('sessions') {
+                            <div class="w-full max-w-5xl">
+                                <!-- Session Configuration Card -->
+                                <div class="mb-8 rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6 flex items-center justify-between">
+                                        <div>
+                                            <div class="text-2xl font-bold text-gray-900">Session Configuration</div>
+                                            <div class="text-secondary mt-1">
+                                                Configure session timeouts and lifespans
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button mat-flat-button color="primary" (click)="updateSessionConfig()">
+                                                <mat-icon>save</mat-icon>
+                                                Save Configuration
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                                        <!-- SSO Session Settings -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:clock'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">
+                                                    SSO Session Settings
+                                                </div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <div>
+                                                    <label class="text-xs text-gray-500">Idle Timeout</label>
+                                                    <div class="mt-1 flex items-center gap-2">
+                                                        <mat-form-field class="flex-1" appearance="outline">
+                                                            <input
+                                                                matInput
+                                                                type="number"
+                                                                [(ngModel)]="sessionConfig.ssoSessionIdleTimeout"
+                                                                min="0"
+                                                            />
+                                                        </mat-form-field>
+                                                        <span class="text-sm text-gray-500">{{
+                                                            formatDuration(sessionConfig.ssoSessionIdleTimeout)
+                                                        }}</span>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label class="text-xs text-gray-500">Max Session Lifespan</label>
+                                                    <div class="mt-1 flex items-center gap-2">
+                                                        <mat-form-field class="flex-1" appearance="outline">
+                                                            <input
+                                                                matInput
+                                                                type="number"
+                                                                [(ngModel)]="sessionConfig.ssoSessionMaxLifespan"
+                                                                min="0"
+                                                            />
+                                                        </mat-form-field>
+                                                        <span class="text-sm text-gray-500">{{
+                                                            formatDuration(sessionConfig.ssoSessionMaxLifespan)
+                                                        }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Offline Session Settings -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:computer-desktop'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">
+                                                    Offline Session Settings
+                                                </div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <div>
+                                                    <label class="text-xs text-gray-500">Idle Timeout</label>
+                                                    <div class="mt-1 flex items-center gap-2">
+                                                        <mat-form-field class="flex-1" appearance="outline">
+                                                            <input
+                                                                matInput
+                                                                type="number"
+                                                                [(ngModel)]="sessionConfig.offlineSessionIdleTimeout"
+                                                                min="0"
+                                                            />
+                                                        </mat-form-field>
+                                                        <span class="text-sm text-gray-500">{{
+                                                            formatDuration(sessionConfig.offlineSessionIdleTimeout)
+                                                        }}</span>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label class="text-xs text-gray-500">Max Session Lifespan</label>
+                                                    <div class="mt-1 flex items-center gap-2">
+                                                        <mat-form-field class="flex-1" appearance="outline">
+                                                            <input
+                                                                matInput
+                                                                type="number"
+                                                                [(ngModel)]="sessionConfig.offlineSessionMaxLifespan"
+                                                                min="0"
+                                                            />
+                                                        </mat-form-field>
+                                                        <span class="text-sm text-gray-500">{{
+                                                            formatDuration(sessionConfig.offlineSessionMaxLifespan)
+                                                        }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Access Token Settings -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:key'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">
+                                                    Access Token Settings
+                                                </div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <div>
+                                                    <label class="text-xs text-gray-500">Token Lifespan</label>
+                                                    <div class="mt-1 flex items-center gap-2">
+                                                        <mat-form-field class="flex-1" appearance="outline">
+                                                            <input
+                                                                matInput
+                                                                type="number"
+                                                                [(ngModel)]="sessionConfig.accessTokenLifespan"
+                                                                min="0"
+                                                            />
+                                                        </mat-form-field>
+                                                        <span class="text-sm text-gray-500">{{
+                                                            formatDuration(sessionConfig.accessTokenLifespan)
+                                                        }}</span>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label class="text-xs text-gray-500">Max Token Lifespan</label>
+                                                    <div class="mt-1 flex items-center gap-2">
+                                                        <mat-form-field class="flex-1" appearance="outline">
+                                                            <input
+                                                                matInput
+                                                                type="number"
+                                                                [(ngModel)]="sessionConfig.accessTokenMaxLifespan"
+                                                                min="0"
+                                                            />
+                                                        </mat-form-field>
+                                                        <span class="text-sm text-gray-500">{{
+                                                            formatDuration(sessionConfig.accessTokenMaxLifespan)
+                                                        }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Active Sessions Card -->
+                                <div class="rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6 flex items-center justify-between">
+                                        <div>
+                                            <div class="text-2xl font-bold text-gray-900">Active Sessions</div>
+                                            <div class="text-secondary mt-1">
+                                                Manage and monitor active user sessions
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-4">
+                                            <mat-form-field class="w-64" appearance="outline">
+                                                <mat-label>Search sessions</mat-label>
+                                                <input
+                                                    matInput
+                                                    [(ngModel)]="sessionSearch"
+                                                    (ngModelChange)="onSessionSearchChange($event)"
+                                                    placeholder="Search by user or email"
+                                                />
+                                                <mat-icon matSuffix>search</mat-icon>
+                                            </mat-form-field>
+                                            <mat-button-toggle-group
+                                                [(ngModel)]="sessionStatusFilter"
+                                                (change)="onSessionStatusFilterChange($event.value)"
+                                            >
+                                                <mat-button-toggle value="all">All</mat-button-toggle>
+                                                <mat-button-toggle value="active">Active</mat-button-toggle>
+                                                <mat-button-toggle value="inactive">Inactive</mat-button-toggle>
+                                            </mat-button-toggle-group>
+                                        </div>
+                                    </div>
+
+                                    <div class="overflow-x-auto">
+                                        <table mat-table [dataSource]="filteredSessions" class="w-full">
+                                            <!-- User ID Column -->
+                                            <ng-container matColumnDef="userId">
+                                                <th mat-header-cell *matHeaderCellDef>User ID</th>
+                                                <td mat-cell *matCellDef="let session" class="font-medium">
+                                                    {{ session.userId || '-' }}
+                                                </td>
+                                            </ng-container>
+
+                                            <!-- Username Column -->
+                                            <ng-container matColumnDef="username">
+                                                <th mat-header-cell *matHeaderCellDef>Username</th>
+                                                <td mat-cell *matCellDef="let session">
+                                                    {{ session.username || '-' }}
+                                                </td>
+                                            </ng-container>
+
+                                            <!-- Status Column -->
+                                            <ng-container matColumnDef="status">
+                                                <th mat-header-cell *matHeaderCellDef>Status</th>
+                                                <td mat-cell *matCellDef="let session">
+                                                    <span
+                                                        [ngClass]="{
+                                                            'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium': true,
+                                                            'bg-green-100 text-green-800': session.status === 'active',
+                                                            'bg-gray-100 text-gray-800': session.status === 'inactive',
+                                                        }"
+                                                    >
+                                                        {{ session.status | titlecase }}
+                                                    </span>
+                                                </td>
+                                            </ng-container>
+
+                                            <!-- Time Active Column -->
+                                            <ng-container matColumnDef="timeActive">
+                                                <th mat-header-cell *matHeaderCellDef>Time Active</th>
+                                                <td mat-cell *matCellDef="let session" class="text-gray-500">
+                                                    {{ session.timeActive }}
+                                                </td>
+                                            </ng-container>
+
+                                            <!-- Actions Column -->
+                                            <ng-container matColumnDef="actions">
+                                                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                                                <td mat-cell *matCellDef="let session">
+                                                    <button
+                                                        mat-icon-button
+                                                        color="warn"
+                                                        matTooltip="Logout Session"
+                                                        (click)="logoutSession(session.userId)"
+                                                    >
+                                                        <mat-icon>logout</mat-icon>
+                                                    </button>
+                                                </td>
+                                            </ng-container>
+
+                                            <tr
+                                                mat-header-row
+                                                *matHeaderRowDef="[
+                                                    'userId',
+                                                    'username',
+                                                    'status',
+                                                    'timeActive',
+                                                    'actions',
+                                                ]"
+                                            ></tr>
+                                            <tr
+                                                mat-row
+                                                *matRowDef="
+                                                    let row;
+                                                    columns: ['userId', 'username', 'status', 'timeActive', 'actions']
+                                                "
+                                            ></tr>
+                                        </table>
+
+                                        <!-- Empty State -->
+                                        <div
+                                            *ngIf="filteredSessions.length === 0"
+                                            class="mt-4 text-center text-gray-500"
+                                        >
+                                            No sessions found matching your criteria
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Plan & Billing -->
+                        @case ('plan-billing') {
+                            <!-- Current Subscription Info -->
+                            <div
+                                class="mb-8 mt-4 flex w-full max-w-3xl flex-col rounded-lg border border-primary-200 bg-primary-50 p-6 md:flex-row md:items-center md:justify-between"
+                            >
+                                <div>
+                                    <div class="text-lg font-bold">
+                                        Current Plan: <span class="text-primary-700">{{ packageType || 'None' }}</span>
+                                    </div>
+                                    <div class="text-secondary mt-1">
+                                        Valid Until:
+                                        <span class="font-semibold">{{ validUntil || 'Not activated' }}</span>
+                                    </div>
+                                    <div class="text-secondary mt-1" *ngIf="daysLeft > 0">
+                                        Days Left: <span class="font-semibold">{{ daysLeft }}</span>
+                                    </div>
+                                    <div class="mt-1 text-red-600" *ngIf="daysLeft <= 0">Expired</div>
+                                </div>
+                            </div>
+                            <div class="mt-10 flex flex-col items-center sm:mt-20">
+                                <fuse-card
+                                    class="w-full flex-col overflow-x-auto overflow-y-hidden lg:max-w-7xl lg:flex-row"
+                                >
+                                    <div
+                                        class="grid min-w-max grid-flow-col divide-x lg:min-w-0 lg:grid-flow-row lg:divide-x-0 lg:divide-y"
+                                    >
+                                        <!-- TIERS -->
+                                        <div
+                                            class="bg-card sticky left-0 grid grid-flow-row auto-rows-fr divide-y rounded-l border-r shadow-lg lg:max-w-none lg:auto-cols-fr lg:grid-flow-col lg:divide-x lg:divide-y-0 lg:rounded-l-none lg:border-r-0 lg:shadow-none"
+                                        >
+                                            <div class="px-4 py-8"></div>
+                                            <div class="flex flex-col">
+                                                <div class="flex flex-col justify-center p-4 pt-3 lg:py-8">
+                                                    <div class="text-xl font-medium lg:text-2xl">Basic</div>
+                                                    <div class="flex items-baseline whitespace-nowrap lg:mt-4">
+                                                        <div class="text-secondary hidden text-lg lg:block">USD</div>
+                                                        <div
+                                                            class="text-2xl font-bold tracking-tight lg:ml-2 lg:text-4xl"
+                                                        >
+                                                            {{ yearlyBilling ? '$xxx' : '$xxx' }}
+                                                        </div>
+                                                        <div class="text-secondary ml-2 text-lg">/ mo</div>
+                                                    </div>
+                                                    <div class="text-secondary mt-1 text-sm lg:mt-3 lg:text-base">
+                                                        <div *ngIf="yearlyBilling">billed yearly</div>
+                                                        <div *ngIf="!yearlyBilling">billed monthly</div>
+                                                    </div>
+                                                    <div
+                                                        *ngIf="packageType === 'Basic'"
+                                                        class="mt-2 h-6 items-center rounded-full bg-primary-100 px-3 text-sm font-semibold leading-6 tracking-wide text-primary-600 lg:flex"
+                                                    >
+                                                        CURRENT
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col">
+                                                <div class="flex flex-col justify-center p-4 pt-3 lg:py-8">
+                                                    <div class="text-xl font-medium lg:text-2xl">Standard</div>
+                                                    <div class="flex items-baseline whitespace-nowrap lg:mt-4">
+                                                        <div class="text-secondary hidden text-lg lg:block">USD</div>
+                                                        <div
+                                                            class="text-2xl font-bold tracking-tight lg:ml-2 lg:text-4xl"
+                                                        >
+                                                            {{ yearlyBilling ? '$xxx' : '$xxx' }}
+                                                        </div>
+                                                        <div class="text-secondary ml-2 text-lg">/ mo</div>
+                                                    </div>
+                                                    <div class="text-secondary mt-1 text-sm lg:mt-3 lg:text-base">
+                                                        <div *ngIf="yearlyBilling">billed yearly</div>
+                                                        <div *ngIf="!yearlyBilling">billed monthly</div>
+                                                    </div>
+                                                    <div
+                                                        *ngIf="packageType === 'Standard'"
+                                                        class="mt-2 h-6 items-center rounded-full bg-primary-100 px-3 text-sm font-semibold leading-6 tracking-wide text-primary-600 lg:flex"
+                                                    >
+                                                        CURRENT
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex flex-col">
+                                                <div class="flex flex-col justify-center p-4 pt-3 lg:py-8">
+                                                    <div class="flex items-center">
+                                                        <div class="text-xl font-medium lg:text-2xl">Premium</div>
+                                                        <div
+                                                            class="ml-3 hidden h-6 items-center rounded-full bg-primary-100 px-3 text-sm font-semibold leading-6 tracking-wide text-primary-600 lg:flex"
+                                                            *ngIf="packageType !== 'Premium'"
+                                                        >
+                                                            POPULAR
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex items-baseline whitespace-nowrap lg:mt-4">
+                                                        <div class="text-secondary hidden text-lg lg:block">USD</div>
+                                                        <div
+                                                            class="text-2xl font-bold tracking-tight lg:ml-2 lg:text-4xl"
+                                                        >
+                                                            {{ yearlyBilling ? '$xxx' : '$xxx' }}
+                                                        </div>
+                                                        <div class="text-secondary ml-2 text-lg">/ mo</div>
+                                                    </div>
+                                                    <div class="text-secondary mt-1 text-sm lg:mt-3 lg:text-base">
+                                                        <div *ngIf="yearlyBilling">billed yearly</div>
+                                                        <div *ngIf="!yearlyBilling">billed monthly</div>
+                                                    </div>
+                                                    <div
+                                                        *ngIf="packageType === 'Premium'"
+                                                        class="mt-2 h-6 items-center rounded-full bg-primary-100 px-3 text-sm font-semibold leading-6 tracking-wide text-primary-600 lg:flex"
+                                                    >
+                                                        CURRENT
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- FEATURES -->
+                                        <div class="col-span-full hidden bg-gray-100 p-4 lg:block dark:bg-transparent">
+                                            <div class="text-md font-semibold">FEATURES</div>
+                                        </div>
+
+                                        <ng-container *ngFor="let feature of planFeatures">
+                                            <div
+                                                class="grid grid-flow-row auto-rows-fr divide-y lg:auto-cols-fr lg:grid-flow-col lg:divide-x lg:divide-y-0"
+                                            >
+                                                <div
+                                                    class="flex max-w-32 items-center p-4 text-center font-medium lg:max-w-none lg:items-start lg:text-left lg:font-normal"
+                                                >
+                                                    {{ feature.name }}
+                                                </div>
+                                                <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                    <mat-icon
+                                                        class="icon-size-5"
+                                                        [svgIcon]="
+                                                            feature.Basic
+                                                                ? 'heroicons_solid:check'
+                                                                : 'heroicons_solid:minus'
+                                                        "
+                                                        [ngClass]="{
+                                                            'text-green-600': feature.Basic,
+                                                            'text-gray-400': !feature.Basic,
+                                                        }"
+                                                    ></mat-icon>
+                                                </div>
+                                                <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                    <mat-icon
+                                                        class="icon-size-5"
+                                                        [svgIcon]="
+                                                            feature.Standard
+                                                                ? 'heroicons_solid:check'
+                                                                : 'heroicons_solid:minus'
+                                                        "
+                                                        [ngClass]="{
+                                                            'text-green-600': feature.Standard,
+                                                            'text-gray-400': !feature.Standard,
+                                                        }"
+                                                    ></mat-icon>
+                                                </div>
+                                                <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                    <mat-icon
+                                                        class="icon-size-5"
+                                                        [svgIcon]="
+                                                            feature.Premium
+                                                                ? 'heroicons_solid:check'
+                                                                : 'heroicons_solid:minus'
+                                                        "
+                                                        [ngClass]="{
+                                                            'text-green-600': feature.Premium,
+                                                            'text-gray-400': !feature.Premium,
+                                                        }"
+                                                    ></mat-icon>
+                                                </div>
+                                            </div>
+                                        </ng-container>
+
+                                        <!-- PAYMENTS -->
+                                        <div class="col-span-full hidden bg-gray-100 p-4 lg:block dark:bg-transparent">
+                                            <div class="text-md font-semibold">PAYMENTS</div>
+                                        </div>
+
+                                        <div
+                                            class="grid grid-flow-row auto-rows-fr divide-y lg:auto-cols-fr lg:grid-flow-col lg:divide-x lg:divide-y-0"
+                                        >
+                                            <div
+                                                class="flex max-w-32 items-center p-4 text-center font-medium lg:max-w-none lg:items-start lg:text-left lg:font-normal"
+                                            >
+                                                Fraud analysis
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                <mat-icon
+                                                    class="text-green-600 icon-size-5"
+                                                    [svgIcon]="'heroicons_solid:check'"
+                                                ></mat-icon>
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                <mat-icon
+                                                    class="text-green-600 icon-size-5"
+                                                    [svgIcon]="'heroicons_solid:check'"
+                                                ></mat-icon>
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                <mat-icon
+                                                    class="text-green-600 icon-size-5"
+                                                    [svgIcon]="'heroicons_solid:check'"
+                                                ></mat-icon>
+                                            </div>
+                                        </div>
+                                        <div
+                                            class="grid grid-flow-row auto-rows-fr divide-y lg:auto-cols-fr lg:grid-flow-col lg:divide-x lg:divide-y-0"
+                                        >
+                                            <div
+                                                class="flex max-w-32 items-center p-4 text-center font-medium lg:max-w-none lg:items-start lg:text-left lg:font-normal"
+                                            >
+                                                Rates for in-house payment systems
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                2.9% + 30¢
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                2.6% + 30¢
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                2.4% + 30¢
+                                            </div>
+                                        </div>
+                                        <div
+                                            class="grid grid-flow-row auto-rows-fr divide-y lg:auto-cols-fr lg:grid-flow-col lg:divide-x lg:divide-y-0"
+                                        >
+                                            <div
+                                                class="flex max-w-32 items-center p-4 text-center font-medium lg:max-w-none lg:items-start lg:text-left lg:font-normal"
+                                            >
+                                                Rates for other payment systems
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                4.9% + 30¢
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                4.6% + 30¢
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                4.4% + 30¢
+                                            </div>
+                                        </div>
+                                        <div
+                                            class="grid grid-flow-row auto-rows-fr divide-y lg:auto-cols-fr lg:grid-flow-col lg:divide-x lg:divide-y-0"
+                                        >
+                                            <div
+                                                class="flex max-w-32 items-center p-4 text-center font-medium lg:max-w-none lg:items-start lg:text-left lg:font-normal"
+                                            >
+                                                Additional fees using other payment systems
+                                            </div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">2%</div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">1%</div>
+                                            <div class="flex items-center justify-center p-4 lg:justify-start">
+                                                0.5%
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fuse-card>
+
+                                <!-- Activation Form -->
+                                <div class="mt-10 w-full max-w-3xl">
+                                    <mat-card class="w-full p-6">
+                                        <h3 class="mb-4 text-lg font-medium">Activate New License</h3>
+                                        <!-- Action Selector (pill-style toggle) -->
+                                        <div
+                                            class="mx-auto mb-6 flex max-w-xs items-center overflow-hidden rounded-full bg-gray-200 p-0.5 dark:bg-gray-700"
+                                        >
+                                            <button
+                                                class="px-6"
+                                                [ngClass]="{
+                                                    'bg-card pointer-events-none shadow':
+                                                        activationAction === 'activate',
+                                                    'bg-transparent': activationAction !== 'activate',
+                                                }"
+                                                mat-flat-button
+                                                (click)="onActivationActionChange('activate')"
+                                                disableRipple
+                                            >
+                                                Activate License
+                                            </button>
+                                            <button
+                                                class="px-6"
+                                                [ngClass]="{
+                                                    'bg-card pointer-events-none shadow': activationAction === 'unlock',
+                                                    'bg-transparent': activationAction !== 'unlock',
+                                                }"
+                                                mat-flat-button
+                                                (click)="onActivationActionChange('unlock')"
+                                                disableRipple
+                                            >
+                                                Unlock Module
+                                            </button>
+                                        </div>
+                                        <!-- Activate License Inputs -->
+                                        <div *ngIf="activationAction === 'activate'">
+                                            <mat-form-field class="mb-4 w-full">
+                                                <mat-label>Activation Key</mat-label>
+                                                <input
+                                                    matInput
+                                                    [(ngModel)]="activationKey"
+                                                    placeholder="XXXX-XXXX-XXXX-XXXX"
+                                                />
+                                            </mat-form-field>
+                                            <div class="mb-4 flex items-center gap-4">
+                                                <span class="font-medium">Recurring:</span>
+                                                <mat-radio-group
+                                                    [(ngModel)]="newLicenseRecurring"
+                                                    class="flex flex-row gap-4"
+                                                >
+                                                    <mat-radio-button value="monthly">Monthly</mat-radio-button>
+                                                    <mat-radio-button value="yearly">Yearly</mat-radio-button>
+                                                </mat-radio-group>
+                                            </div>
+                                            <button
+                                                mat-flat-button
+                                                color="primary"
+                                                (click)="activateLicense()"
+                                                class="mt-2"
+                                            >
+                                                Activate License
+                                            </button>
+                                        </div>
+                                        <!-- Unlock Module Inputs -->
+                                        <div *ngIf="activationAction === 'unlock'">
+                                            <mat-form-field class="mb-4 w-full">
+                                                <mat-label>Unlock Module</mat-label>
+                                                <mat-select [(ngModel)]="selectedModule">
+                                                    <mat-option
+                                                        *ngFor="let module of availableModules"
+                                                        [value]="module"
+                                                    >
+                                                        {{ module }}
+                                                    </mat-option>
+                                                </mat-select>
+                                            </mat-form-field>
+                                            <div class="mb-4 flex items-center gap-4">
+                                                <span class="font-medium">Recurring:</span>
+                                                <mat-radio-group
+                                                    [(ngModel)]="newLicenseRecurring"
+                                                    class="flex flex-row gap-4"
+                                                >
+                                                    <mat-radio-button value="monthly">Monthly</mat-radio-button>
+                                                    <mat-radio-button value="yearly">Yearly</mat-radio-button>
+                                                </mat-radio-group>
+                                            </div>
+                                            <button
+                                                mat-flat-button
+                                                color="primary"
+                                                (click)="unlockModule()"
+                                                class="mt-2"
+                                            >
+                                                Unlock Module
+                                            </button>
+                                        </div>
+                                        <div class="mt-4">
+                                            <div *ngIf="errorMessage" class="text-red-500">{{ errorMessage }}</div>
+                                            <div *ngIf="successMessage" class="text-green-500">
+                                                {{ successMessage }}
+                                            </div>
+                                        </div>
+                                    </mat-card>
+                                </div>
+                            </div>
+                        }
+                        @case ('messages') {
+                            <div class="w-full max-w-5xl">
+                                <!-- Email Management -->
+                                <div class="mb-8 rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6">
+                                        <div class="text-2xl font-bold text-gray-900">Email Management</div>
+                                        <div class="text-secondary mt-1">Manage email recipients for messages</div>
+                                    </div>
+
+                                    <!-- Add Email Form -->
+                                    <div class="mb-8 rounded-lg border bg-gray-50 p-4">
+                                        <div class="mb-4 flex items-center">
+                                            <mat-icon class="mr-2 text-gray-500" [svgIcon]="'heroicons_solid:envelope'"></mat-icon>
+                                            <div class="text-sm font-medium text-gray-500">Add New Email</div>
+                                        </div>
+                                        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                            <mat-form-field appearance="outline">
+                                                <mat-label>Full Name</mat-label>
+                                                <input matInput [(ngModel)]="newEmail.fullname" placeholder="John Doe">
+                                            </mat-form-field>
+                                            <mat-form-field appearance="outline">
+                                                <mat-label>Email Address</mat-label>
+                                                <input matInput [(ngModel)]="newEmail.email" placeholder="john@example.com">
+                                            </mat-form-field>
+                                            <mat-form-field appearance="outline">
+                                                <mat-label>Company</mat-label>
+                                                <input matInput [(ngModel)]="newEmail.company" placeholder="Company Name">
+                                            </mat-form-field>
+                                        </div>
+                                        <div class="mt-4 flex justify-end">
+                                            <button mat-flat-button color="primary" (click)="addEmail()">
+                                                <mat-icon class="mr-2" [svgIcon]="'heroicons_solid:plus'"></mat-icon>
+                                                Add Email
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Email List -->
+                                    <div class="rounded-lg border bg-gray-50 p-4">
+                                        <div class="mb-4 flex items-center">
+                                            <mat-icon class="mr-2 text-gray-500" [svgIcon]="'heroicons_solid:user-group'"></mat-icon>
+                                            <div class="text-sm font-medium text-gray-500">Email Recipients</div>
+                                        </div>
+                                        <div class="overflow-x-auto">
+                                            <table mat-table [dataSource]="emails" class="w-full">
+                                                <!-- Full Name Column -->
+                                                <ng-container matColumnDef="fullname">
+                                                    <th mat-header-cell *matHeaderCellDef>Full Name</th>
+                                                    <td mat-cell *matCellDef="let email" class="font-medium">{{ email.fullname }}</td>
+                                                </ng-container>
+
+                                                <!-- Email Column -->
+                                                <ng-container matColumnDef="email">
+                                                    <th mat-header-cell *matHeaderCellDef>Email Address</th>
+                                                    <td mat-cell *matCellDef="let email">{{ email.email }}</td>
+                                                </ng-container>
+
+                                                <!-- Company Column -->
+                                                <ng-container matColumnDef="company">
+                                                    <th mat-header-cell *matHeaderCellDef>Company</th>
+                                                    <td mat-cell *matCellDef="let email">{{ email.company }}</td>
+                                                </ng-container>
+
+                                                <!-- Actions Column -->
+                                                <ng-container matColumnDef="actions">
+                                                    <th mat-header-cell *matHeaderCellDef>Actions</th>
+                                                    <td mat-cell *matCellDef="let email">
+                                                        <button mat-icon-button color="warn" (click)="deleteEmail(email.id)" matTooltip="Delete Email">
+                                                            <mat-icon>delete</mat-icon>
+                                                        </button>
+                                                    </td>
+                                                </ng-container>
+
+                                                <tr mat-header-row *matHeaderRowDef="['fullname', 'email', 'company', 'actions']"></tr>
+                                                <tr mat-row *matRowDef="let row; columns: ['fullname', 'email', 'company', 'actions'];"></tr>
+                                            </table>
+
+                                            <!-- Empty State -->
+                                            <div *ngIf="emails.length === 0" class="mt-4 text-center text-gray-500">
+                                                No email recipients added yet
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @case ('calendar') {
+                            <div class="w-full max-w-5xl">
+                                <!-- Weekend Settings -->
+                                <div class="mb-8 rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6">
+                                        <div class="text-2xl font-bold text-gray-900">Weekend Settings</div>
+                                        <div class="text-secondary mt-1">
+                                            Configure which days are considered weekends
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-7 gap-4">
+                                        <div
+                                            *ngFor="let isWeekend of weekends; let i = index"
+                                            class="flex flex-col items-center"
+                                        >
+                                            <div class="mb-2 text-sm font-medium text-gray-500">
+                                                {{ weekDays[i] }}
+                                            </div>
+                                            <mat-slide-toggle
+                                                [checked]="isWeekend"
+                                                (change)="toggleWeekend(i)"
+                                                color="primary"
+                                                class="mt-2"
+                                            >
+                                            </mat-slide-toggle>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Calendar View -->
+                                <div class="rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6 flex items-center justify-between">
+                                        <div>
+                                            <div class="text-2xl font-bold text-gray-900">Holiday Calendar</div>
+                                            <div class="text-secondary mt-1">Manage non-working days and holidays</div>
+                                        </div>
+                                        <div class="flex items-center gap-4">
+                                            <button mat-icon-button (click)="previousMonth()">
+                                                <mat-icon>chevron_left</mat-icon>
+                                            </button>
+                                            <div class="text-lg font-medium">
+                                                {{ currentMonth | date: 'MMMM yyyy' }}
+                                            </div>
+                                            <button mat-icon-button (click)="nextMonth()">
+                                                <mat-icon>chevron_right</mat-icon>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Calendar Grid -->
+                                    <div class="grid grid-cols-7 gap-1">
+                                        <!-- Day headers -->
+                                        <div
+                                            *ngFor="let day of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']"
+                                            class="p-2 text-center text-sm font-medium text-gray-500"
+                                        >
+                                            {{ day }}
+                                        </div>
+
+                                        <!-- Calendar days -->
+                                        <ng-container
+                                            *ngFor="
+                                                let day of [].constructor(getFirstDayOfMonth(currentMonth));
+                                                let i = index
+                                            "
+                                        >
+                                            <div class="aspect-square p-2"></div>
+                                        </ng-container>
+
+                                        <ng-container
+                                            *ngFor="
+                                                let day of [].constructor(getDaysInMonth(currentMonth));
+                                                let i = index
+                                            "
+                                        >
+                                            <div class="relative aspect-square p-2">
+                                                <div [ngClass]="getDayClasses(i)" (click)="onDayClick(i)">
+                                                    {{ i + 1 }}
+                                                    <div
+                                                        *ngIf="getHolidayName(getDateForIndex(i))"
+                                                        class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] text-gray-500"
+                                                    >
+                                                        {{ getHolidayName(getDateForIndex(i)) }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </ng-container>
+                                    </div>
+
+                                    <!-- Add Holiday Dialog -->
+                                    <div *ngIf="selectedDate" class="mt-6">
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4">
+                                                <div class="text-sm font-medium text-gray-500">Add Holiday</div>
+                                                <div class="text-lg font-medium">
+                                                    {{ selectedDate | date: 'MMMM d, yyyy' }}
+                                                </div>
+                                            </div>
+                                            <div class="flex gap-4">
+                                                <mat-form-field class="flex-1">
+                                                    <mat-label>Holiday Name</mat-label>
+                                                    <input matInput #holidayName placeholder="Enter holiday name" />
+                                                </mat-form-field>
+                                                <button
+                                                    mat-flat-button
+                                                    color="primary"
+                                                    (click)="
+                                                        addNonWorkingDay(selectedDate, holidayName.value);
+                                                        holidayName.value = '';
+                                                        selectedDate = null
+                                                    "
+                                                >
+                                                    Add Holiday
+                                                </button>
+                                                <button mat-stroked-button (click)="selectedDate = null">Cancel</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Holiday List -->
+                                    <div class="mt-6">
+                                        <div class="text-lg font-medium text-gray-900">Current Holidays</div>
+                                        <div class="mt-4 space-y-2">
+                                            <div
+                                                *ngFor="let holiday of holidays"
+                                                class="flex items-center justify-between rounded-lg border bg-gray-50 p-4"
+                                            >
+                                                <div>
+                                                    <div class="font-medium">{{ holiday.name }}</div>
+                                                    <div class="text-sm text-gray-500">
+                                                        {{ holiday.date | date: 'MMMM d, yyyy' }}
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    mat-icon-button
+                                                    color="warn"
+                                                    (click)="removeNonWorkingDay(holiday.date)"
+                                                >
+                                                    <mat-icon>delete</mat-icon>
+                                                </button>
+                                            </div>
+                                            <div *ngIf="holidays.length === 0" class="text-center text-gray-500">
+                                                No holidays added yet
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @case ('sftp') {
+                            <div class="w-full max-w-5xl">
+                                <!-- SFTP Server Configuration -->
+                                <div class="mb-8 rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6">
+                                        <div class="text-2xl font-bold text-gray-900">SFTP Server Configuration</div>
+                                        <div class="text-secondary mt-1">
+                                            Configure your SFTP server connection settings
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                        <!-- Connection Settings -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:server'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">Connection Settings</div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>Host</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.host"
+                                                        placeholder="sftp.example.com"
+                                                    />
+                                                </mat-form-field>
+
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>Port</mat-label>
+                                                    <input
+                                                        matInput
+                                                        type="number"
+                                                        [(ngModel)]="sftpConfig.port"
+                                                        placeholder="22"
+                                                    />
+                                                </mat-form-field>
+
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>Username</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.username"
+                                                        placeholder="sftp_user"
+                                                    />
+                                                </mat-form-field>
+
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>Password</mat-label>
+                                                    <input
+                                                        matInput
+                                                        type="password"
+                                                        [(ngModel)]="sftpConfig.password"
+                                                        placeholder="••••••••"
+                                                    />
+                                                </mat-form-field>
+                                            </div>
+                                        </div>
+
+                                        <!-- Additional Settings -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:cog'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">Processing Settings</div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <mat-slide-toggle [(ngModel)]="sftpConfig.autoConvert" class="mb-4">
+                                                    Auto-convert messages
+                                                </mat-slide-toggle>
+                                                <mat-slide-toggle [(ngModel)]="sftpConfig.storeRje">
+                                                    Store in .rje format
+                                                </mat-slide-toggle>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Directory Configuration -->
+                                <div class="mb-8 rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6">
+                                        <div class="text-2xl font-bold text-gray-900">Directory Configuration</div>
+                                        <div class="text-secondary mt-1">Configure message processing directories</div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                                        <!-- MT Message Directories -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:folder'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">
+                                                    MT Message Directories
+                                                </div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <!-- MT Incoming -->
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MT Incoming Directory</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.mtIncomingDirectory"
+                                                        placeholder="/mt/incoming"
+                                                    />
+                                                    <mat-icon
+                                                        matSuffix
+                                                        [svgIcon]="'heroicons_solid:folder-arrow-down'"
+                                                    ></mat-icon>
+                                                </mat-form-field>
+
+                                                <!-- MT Outgoing -->
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MT Outgoing Directory</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.mtOutgoingDirectory"
+                                                        placeholder="/mt/outgoing"
+                                                    />
+                                                    <mat-icon
+                                                        matSuffix
+                                                        [svgIcon]="'heroicons_solid:folder-arrow-up'"
+                                                    ></mat-icon>
+                                                </mat-form-field>
+
+                                                <!-- MT Converted Incoming -->
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MT Converted Incoming Directory</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.mtConvertedIncomingDirectory"
+                                                        placeholder="/mt/converted/incoming"
+                                                    />
+                                                    <mat-icon
+                                                        matSuffix
+                                                        [svgIcon]="'heroicons_solid:folder-open'"
+                                                    ></mat-icon>
+                                                </mat-form-field>
+
+                                                <!-- MT Converted Outgoing -->
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MT Converted Outgoing Directory</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.mtConvertedOutgoingDirectory"
+                                                        placeholder="/mt/converted/outgoing"
+                                                    />
+                                                    <mat-icon
+                                                        matSuffix
+                                                        [svgIcon]="'heroicons_solid:folder-open'"
+                                                    ></mat-icon>
+                                                </mat-form-field>
+                                            </div>
+                                        </div>
+
+                                        <!-- MX Message Directories -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:folder'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">
+                                                    MX Message Directories
+                                                </div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <!-- MX Incoming -->
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MX Incoming Directory</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.mxIncomingDirectory"
+                                                        placeholder="/mx/incoming"
+                                                    />
+                                                    <mat-icon
+                                                        matSuffix
+                                                        [svgIcon]="'heroicons_solid:folder-arrow-down'"
+                                                    ></mat-icon>
+                                                </mat-form-field>
+
+                                                <!-- MX Outgoing -->
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MX Outgoing Directory</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.mxOutgoingDirectory"
+                                                        placeholder="/mx/outgoing"
+                                                    />
+                                                    <mat-icon
+                                                        matSuffix
+                                                        [svgIcon]="'heroicons_solid:folder-arrow-up'"
+                                                    ></mat-icon>
+                                                </mat-form-field>
+
+                                                <!-- MX Converted Incoming -->
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MX Converted Incoming Directory</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.mxConvertedIncomingDirectory"
+                                                        placeholder="/mx/converted/incoming"
+                                                    />
+                                                    <mat-icon
+                                                        matSuffix
+                                                        [svgIcon]="'heroicons_solid:folder-open'"
+                                                    ></mat-icon>
+                                                </mat-form-field>
+
+                                                <!-- MX Converted Outgoing -->
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MX Converted Outgoing Directory</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="sftpConfig.mxConvertedOutgoingDirectory"
+                                                        placeholder="/mx/converted/outgoing"
+                                                    />
+                                                    <mat-icon
+                                                        matSuffix
+                                                        [svgIcon]="'heroicons_solid:folder-open'"
+                                                    ></mat-icon>
+                                                </mat-form-field>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Archive Settings -->
+                                <div class="mb-8 rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6">
+                                        <div class="text-2xl font-bold text-gray-900">Archive Settings</div>
+                                        <div class="text-secondary mt-1">Configure automatic file archiving</div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-6">
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:archive-box'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">
+                                                    Archive Configuration
+                                                </div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <mat-slide-toggle [(ngModel)]="archiveSettings.enabled" class="mb-4">
+                                                    Enable automatic archiving
+                                                </mat-slide-toggle>
+
+                                                <div class="flex items-center gap-4">
+                                                    <mat-form-field class="w-24" appearance="outline">
+                                                        <mat-label>Value</mat-label>
+                                                        <input
+                                                            matInput
+                                                            type="number"
+                                                            [(ngModel)]="archiveSettings.duration.value"
+                                                            min="1"
+                                                        />
+                                                    </mat-form-field>
+
+                                                    <mat-form-field appearance="outline">
+                                                        <mat-label>Unit</mat-label>
+                                                        <mat-select [(ngModel)]="archiveSettings.duration.unit">
+                                                            <mat-option value="seconds">Seconds</mat-option>
+                                                            <mat-option value="minutes">Minutes</mat-option>
+                                                            <mat-option value="hours">Hours</mat-option>
+                                                            <mat-option value="days">Days</mat-option>
+                                                            <mat-option value="weeks">Weeks</mat-option>
+                                                        </mat-select>
+                                                    </mat-form-field>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex justify-end space-x-4">
+                                    <button mat-stroked-button (click)="testSftpConnection()">
+                                        <mat-icon class="mr-2" [svgIcon]="'heroicons_solid:server'"></mat-icon>
+                                        Test Connection
+                                    </button>
+                                    <button mat-flat-button color="primary" (click)="saveAllSettings()">
+                                        <mat-icon class="mr-2" [svgIcon]="'heroicons_solid:check'"></mat-icon>
+                                        Save All Settings
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        @case ('archive') {
+                            <div class="w-full max-w-5xl">
+                                <!-- Archive Settings -->
+                                <div class="mb-8 rounded-lg border bg-white p-6 shadow-sm">
+                                    <div class="mb-6">
+                                        <div class="text-2xl font-bold text-gray-900">Archive Settings</div>
+                                        <div class="text-secondary mt-1">Configure automatic file archiving</div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 gap-6">
+                                        <!-- General Archive Settings -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:archive-box'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">
+                                                    General Archive Settings
+                                                </div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <mat-slide-toggle [(ngModel)]="archiveSettings.enabled" class="mb-4">
+                                                    Enable automatic archiving
+                                                </mat-slide-toggle>
+
+                                                <div class="flex items-center gap-4">
+                                                    <mat-form-field class="w-24" appearance="outline">
+                                                        <mat-label>Value</mat-label>
+                                                        <input
+                                                            matInput
+                                                            type="number"
+                                                            [(ngModel)]="archiveSettings.duration.value"
+                                                            min="1"
+                                                        />
+                                                    </mat-form-field>
+
+                                                    <mat-form-field appearance="outline">
+                                                        <mat-label>Unit</mat-label>
+                                                        <mat-select [(ngModel)]="archiveSettings.duration.unit">
+                                                            <mat-option value="seconds">Seconds</mat-option>
+                                                            <mat-option value="minutes">Minutes</mat-option>
+                                                            <mat-option value="hours">Hours</mat-option>
+                                                            <mat-option value="days">Days</mat-option>
+                                                            <mat-option value="weeks">Weeks</mat-option>
+                                                        </mat-select>
+                                                    </mat-form-field>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- MT Archive Settings -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:folder'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">MT Archive Paths</div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MT Incoming Archive</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="archiveSettings.mtIncomingArchive"
+                                                        placeholder="/archive/mt/incoming"
+                                                    />
+                                                </mat-form-field>
+
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MT Converted Archive</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="archiveSettings.mtConvertedArchive"
+                                                        placeholder="/archive/mt/converted"
+                                                    />
+                                                </mat-form-field>
+                                            </div>
+                                        </div>
+
+                                        <!-- MX Archive Settings -->
+                                        <div class="rounded-lg border bg-gray-50 p-4">
+                                            <div class="mb-4 flex items-center">
+                                                <mat-icon
+                                                    class="mr-2 text-gray-500"
+                                                    [svgIcon]="'heroicons_solid:folder'"
+                                                ></mat-icon>
+                                                <div class="text-sm font-medium text-gray-500">MX Archive Paths</div>
+                                            </div>
+                                            <div class="space-y-4">
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MX Incoming Archive</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="archiveSettings.mxIncomingArchive"
+                                                        placeholder="/archive/mx/incoming"
+                                                    />
+                                                </mat-form-field>
+
+                                                <mat-form-field class="w-full" appearance="outline">
+                                                    <mat-label>MX Converted Archive</mat-label>
+                                                    <input
+                                                        matInput
+                                                        [(ngModel)]="archiveSettings.mxConvertedArchive"
+                                                        placeholder="/archive/mx/converted"
+                                                    />
+                                                </mat-form-field>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex justify-end space-x-4">
+                                    <button mat-flat-button color="primary" (click)="saveArchiveSettings()">
+                                        <mat-icon class="mr-2" [svgIcon]="'heroicons_solid:check'"></mat-icon>
+                                        Save Archive Settings
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </mat-drawer-content>
+    </mat-drawer-container>
+</div>
+
+<!-- File Menu -->
+<mat-menu #fileMenu="matMenu">
+    <button mat-menu-item (click)="downloadFile(selectedFile)">
+        <mat-icon>download</mat-icon>
+        <span>Download</span>
+    </button>
+    <button mat-menu-item (click)="deleteFile(selectedFile)">
+        <mat-icon color="warn">delete</mat-icon>
+        <span class="text-warn">Delete</span>
+    </button>
+</mat-menu>

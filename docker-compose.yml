@@ -1,0 +1,25 @@
+
+
+services:
+    swiftmt-to-iso20022:
+        image: swiftmt-to-iso20022-conversion:latest
+        container_name: swiftmt_to_iso20022
+        ports:
+            - '9089:9089'
+        networks:
+            - app_network
+    
+
+    iso20022-to-swiftmt:
+        image: iso20022-to-swiftmt:latest
+        container_name: iso20022-to-swiftmt
+        ports:
+            - '9090:9090'
+        networks:
+            - app_network
+     
+
+   
+networks:
+    app_network:
+        driver: bridge

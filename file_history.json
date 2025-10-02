@@ -1,0 +1,14 @@
+{
+    "files": [],
+    "archive_settings": {
+        "enabled": true,
+        "duration": {
+            "value": 5,
+            "unit": "minutes"
+        },
+        "mtIncomingArchive": "C:\\Users\\Arfao\\Desktop\\SAA\\ACK\\MT_ARCHIVE_DIR",
+        "mtConvertedArchive": "C:\\Users\\Arfao\\Desktop\\SAA\\ACK\\MT_ARCHIVE_CONVERTED",
+        "mxIncomingArchive": "C:\\Users\\Arfao\\Desktop\\SAA\\ACK\\MX_ARCHIVE_DIR",
+        "mxConvertedArchive": "C:\\Users\\Arfao\\Desktop\\SAA\\ACK\\MX_ARCHIVE_CONVERTED"
+    }
+}

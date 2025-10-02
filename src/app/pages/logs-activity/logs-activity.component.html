@@ -1,0 +1,668 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-y-auto" cdkScrollable>
+    <!-- Main -->
+    <div class="flex-auto p-6 sm:p-10">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+        <div *ngIf="loading" class="flex items-center justify-center p-8">
+            <div class="h-8 w-8 animate-spin rounded-full border-b-2 border-primary-600"></div>
+        </div>
+        <div *ngIf="!loading" class="p-6">
+            <!-- Header Section -->
+            <div class="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Activity Logs</h2>
+                <div class="flex gap-3">
+                    <!-- View Toggle -->
+                    <div class="flex items-center gap-2 rounded-lg bg-white p-1 shadow-sm dark:bg-gray-800">
+                        <button
+                            (click)="viewMode = 'timeline'"
+                            [class.bg-primary-600]="viewMode === 'timeline'"
+                            [class.text-white]="viewMode === 'timeline'"
+                            class="flex items-center gap-2 rounded-md px-3 py-2 transition-colors"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                            >
+                                <path
+                                    d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"
+                                />
+                            </svg>
+                            Timeline
+                        </button>
+                        <button
+                            (click)="viewMode = 'table'"
+                            [class.bg-primary-600]="viewMode === 'table'"
+                            [class.text-white]="viewMode === 'table'"
+                            class="flex items-center gap-2 rounded-md px-3 py-2 transition-colors"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                            >
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M5 4a3 3 0 00-3 3v6a3 3 0 003 3h10a3 3 0 003-3V7a3 3 0 00-3-3H5zm-1 9v-1h5v2H5a1 1 0 01-1-1zm7 1h4a1 1 0 001-1v-1h-5v2zm0-4h5V8h-5v2zM9 8H4v2h5V8z"
+                                    clip-rule="evenodd"
+                                />
+                            </svg>
+                            Table
+                        </button>
+                        <button
+                            (click)="viewMode = 'charts'"
+                            [class.bg-primary-600]="viewMode === 'charts'"
+                            [class.text-white]="viewMode === 'charts'"
+                            class="flex items-center gap-2 rounded-md px-3 py-2 transition-colors"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                            >
+                                <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z" />
+                                <path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z" />
+                            </svg>
+                            Charts
+                        </button>
+                    </div>
+
+                    <button
+                        mat-flat-button
+                        [matMenuTriggerFor]="exportMenu"
+                        class="flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-white transition-colors hover:bg-primary-700"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                                fill-rule="evenodd"
+                                d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                                clip-rule="evenodd"
+                            />
+                        </svg>
+                    </button>
+                    <mat-menu #exportMenu>
+                        <button mat-menu-item (click)="openGenerateReport()" class="flex items-center gap-2">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                            >
+                                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z"
+                                    clip-rule="evenodd"
+                                />
+                            </svg>
+                            Generate report
+                        </button>
+                    </mat-menu>
+                    <button
+                        mat-raised-button
+                        color="primary"
+                        (click)="openFilterDialog()"
+                        class="flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-white transition-colors hover:bg-primary-700"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                                fill-rule="evenodd"
+                                d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z"
+                                clip-rule="evenodd"
+                            />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="mb-6" *ngIf="viewMode !== 'charts'">
+                <div class="relative">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-5 w-5 text-gray-400"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                        >
+                            <path
+                                fill-rule="evenodd"
+                                d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                                clip-rule="evenodd"
+                            />
+                        </svg>
+                    </div>
+                    <input
+                        type="text"
+                        class="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        placeholder="Search activities..."
+                        [(ngModel)]="searchQuery"
+                        (input)="onSearch()"
+                    />
+                </div>
+            </div>
+
+            <!-- Timeline View -->
+            <div *ngIf="viewMode === 'timeline'" class="space-y-4">
+                <div
+                    *ngFor="let log of displayedLogs"
+                    class="rounded-lg bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md dark:bg-gray-800"
+                    (click)="log.expanded = !log.expanded"
+                    [class.cursor-pointer]="true"
+                >
+                    <div class="flex gap-4">
+                        <!-- Activity Icon -->
+                        <div class="flex-shrink-0">
+                            <div
+                                *ngIf="log.categoryName === 'user'"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    class="h-6 w-6 text-green-600 dark:text-green-400"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                                        clip-rule="evenodd"
+                                    />
+                                </svg>
+                            </div>
+                            <div
+                                *ngIf="log.categoryName === 'network'"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg bg-yellow-100 dark:bg-yellow-900"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    class="h-6 w-6 text-yellow-600 dark:text-yellow-400"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                        clip-rule="evenodd"
+                                    />
+                                </svg>
+                            </div>
+                            <div
+                                *ngIf="log.categoryName === 'system'"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    class="h-6 w-6 text-blue-600 dark:text-blue-400"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                                        clip-rule="evenodd"
+                                    />
+                                </svg>
+                            </div>
+                            <div
+                                *ngIf="log.categoryName === 'permission'"
+                                class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    class="h-6 w-6 text-blue-600 dark:text-blue-400"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                                        clip-rule="evenodd"
+                                    />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Activity Content -->
+                        <div class="flex-grow">
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                                    {{ log.action }}
+                                </h3>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">{{
+                                    log.timestamp | date: 'short'
+                                }}</span>
+                            </div>
+                            <p class="mt-1 text-gray-600 dark:text-gray-300">
+                                {{ log.details }}
+                            </p>
+                            <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">Actor: {{ log.username }}</div>
+
+                            <!-- Expanded Details -->
+                            <div *ngIf="log.expanded" class="mt-4 space-y-2 text-sm text-gray-500 dark:text-gray-400">
+                                <div>IP Address: {{ log.ipAddress }}</div>
+                                <div>Session ID: {{ log.sessionId }}</div>
+                                <div>Start: {{ log.start | date: 'short' }}</div>
+                                <div>
+                                    Last Access:
+                                    {{ log.lastAccess | date: 'short' }}
+                                </div>
+                                <div>Time Active: {{ log.timeActive }}</div>
+                                <div>User ID: {{ log.userId }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div *ngIf="viewMode === 'table'" class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead class="bg-gray-50 dark:bg-gray-800">
+                        <tr>
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                            >
+                                Category
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                            >
+                                Action
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                            >
+                                Details
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                            >
+                                Actor
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                            >
+                                Timestamp
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                            >
+                                IP Address
+                            </th>
+                            <th
+                                scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                            >
+                                Session ID
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                        <tr *ngFor="let log of displayedLogs" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="flex items-center">
+                                    <div
+                                        [class.bg-green-100]="log.categoryName === 'user'"
+                                        [class.bg-yellow-100]="log.categoryName === 'network'"
+                                        [class.bg-blue-100]="
+                                            log.categoryName === 'system' || log.categoryName === 'permission'
+                                        "
+                                        [class.dark:bg-green-900]="log.categoryName === 'user'"
+                                        [class.dark:bg-yellow-900]="log.categoryName === 'network'"
+                                        [class.dark:bg-blue-900]="
+                                            log.categoryName === 'system' || log.categoryName === 'permission'
+                                        "
+                                        class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg"
+                                    >
+                                        <svg
+                                            *ngIf="log.categoryName === 'user'"
+                                            class="h-6 w-6 text-green-600 dark:text-green-400"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
+                                        >
+                                            <path
+                                                fill-rule="evenodd"
+                                                d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                                                clip-rule="evenodd"
+                                            />
+                                        </svg>
+                                        <svg
+                                            *ngIf="log.categoryName === 'network'"
+                                            class="h-6 w-6 text-yellow-600 dark:text-yellow-400"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
+                                        >
+                                            <path
+                                                fill-rule="evenodd"
+                                                d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd"
+                                            />
+                                        </svg>
+                                        <svg
+                                            *ngIf="log.categoryName === 'system'"
+                                            class="h-6 w-6 text-blue-600 dark:text-blue-400"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
+                                        >
+                                            <path
+                                                fill-rule="evenodd"
+                                                d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                                                clip-rule="evenodd"
+                                            />
+                                        </svg>
+                                        <svg
+                                            *ngIf="log.categoryName === 'permission'"
+                                            class="h-6 w-6 text-blue-600 dark:text-blue-400"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
+                                        >
+                                            <path
+                                                fill-rule="evenodd"
+                                                d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                                                clip-rule="evenodd"
+                                            />
+                                        </svg>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900 dark:text-white">
+                                            {{ log.categoryName }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="text-sm text-gray-900 dark:text-white">
+                                    {{ log.action }}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900 dark:text-white">
+                                    {{ log.details }}
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="text-sm text-gray-900 dark:text-white">
+                                    {{ log.username }}
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="text-sm text-gray-900 dark:text-white">
+                                    {{ log.timestamp | date: 'short' }}
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="text-sm text-gray-900 dark:text-white">
+                                    {{ log.ipAddress }}
+                                </div>
+                            </td>
+                            <td class="whitespace-nowrap px-6 py-4">
+                                <div class="text-sm text-gray-900 dark:text-white">
+                                    {{ log.sessionId }}
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Charts View -->
+            <div *ngIf="viewMode === 'charts'" class="space-y-8">
+                <!-- Activity Distribution Chart -->
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="flex items-center gap-2">
+                                <button
+                                    (click)="timePeriod = 'day'"
+                                    [class.bg-primary-600]="timePeriod === 'day'"
+                                    [class.text-white]="timePeriod === 'day'"
+                                    class="rounded-md px-3 py-1 text-sm transition-colors"
+                                >
+                                    Day
+                                </button>
+                                <button
+                                    (click)="timePeriod = 'week'"
+                                    [class.bg-primary-600]="timePeriod === 'week'"
+                                    [class.text-white]="timePeriod === 'week'"
+                                    class="rounded-md px-3 py-1 text-sm transition-colors"
+                                >
+                                    Week
+                                </button>
+                                <button
+                                    (click)="timePeriod = 'month'"
+                                    [class.bg-primary-600]="timePeriod === 'month'"
+                                    [class.text-white]="timePeriod === 'month'"
+                                    class="rounded-md px-3 py-1 text-sm transition-colors"
+                                >
+                                    Month
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button
+                                    (click)="chartLayout = 'row'"
+                                    [class.bg-primary-600]="chartLayout === 'row'"
+                                    [class.text-white]="chartLayout === 'row'"
+                                    class="rounded-md px-3 py-1 text-sm transition-colors"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        class="h-5 w-5"
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                    >
+                                        <path
+                                            d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                                        />
+                                    </svg>
+                                </button>
+                                <button
+                                    (click)="chartLayout = 'col'"
+                                    [class.bg-primary-600]="chartLayout === 'col'"
+                                    [class.text-white]="chartLayout === 'col'"
+                                    class="rounded-md px-3 py-1 text-sm transition-colors"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        class="h-5 w-5"
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                    >
+                                        <path
+                                            d="M4 3a1 1 0 011-1h2a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V3zm8 0a1 1 0 011-1h2a1 1 0 011 1v14a1 1 0 01-1 1h-2a1 1 0 01-1-1V3z"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        [class.flex-row]="chartLayout === 'row'"
+                        [class.flex-col]="chartLayout === 'col'"
+                        class="flex w-full gap-4"
+                    >
+                        <div class="flex-1 rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Activity Distribution</h3>
+                            <apx-chart
+                                [series]="activityDistributionChartOptions.series"
+                                [chart]="activityDistributionChartOptions.chart"
+                                [dataLabels]="activityDistributionChartOptions.dataLabels"
+                                [stroke]="activityDistributionChartOptions.stroke"
+                                [xaxis]="activityDistributionChartOptions.xaxis"
+                                [yaxis]="activityDistributionChartOptions.yaxis"
+                                [fill]="activityDistributionChartOptions.fill"
+                                [colors]="activityDistributionChartOptions.colors"
+                                [legend]="activityDistributionChartOptions.legend"
+                                [tooltip]="activityDistributionChartOptions.tooltip"
+                            ></apx-chart>
+                        </div>
+
+                        <div class="flex-1 rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
+                            <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
+                                Activity Time Distribution
+                            </h3>
+                            <apx-chart
+                                [series]="timeDistributionChartOptions.series"
+                                [chart]="timeDistributionChartOptions.chart"
+                                [dataLabels]="timeDistributionChartOptions.dataLabels"
+                                [stroke]="timeDistributionChartOptions.stroke"
+                                [fill]="timeDistributionChartOptions.fill"
+                                [xaxis]="timeDistributionChartOptions.xaxis"
+                                [yaxis]="timeDistributionChartOptions.yaxis"
+                                [tooltip]="timeDistributionChartOptions.tooltip"
+                            ></apx-chart>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Login/Logout Chart -->
+                <div class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
+                    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Login/Logout Activity</h3>
+                    <apx-chart
+                        [series]="loginLogoutChartOptions.series"
+                        [chart]="loginLogoutChartOptions.chart"
+                        [plotOptions]="loginLogoutChartOptions.plotOptions"
+                        [dataLabels]="loginLogoutChartOptions.dataLabels"
+                        [stroke]="loginLogoutChartOptions.stroke"
+                        [xaxis]="loginLogoutChartOptions.xaxis"
+                        [yaxis]="loginLogoutChartOptions.yaxis"
+                        [fill]="loginLogoutChartOptions.fill"
+                        [colors]="loginLogoutChartOptions.colors"
+                        [legend]="loginLogoutChartOptions.legend"
+                        [tooltip]="loginLogoutChartOptions.tooltip"
+                    ></apx-chart>
+                </div>
+
+                <!-- User Activity Chart -->
+                <div class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
+                    <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">User Activity Distribution</h3>
+                    <apx-chart
+                        [series]="userActivityChartOptions.series"
+                        [chart]="userActivityChartOptions.chart"
+                        [labels]="userActivityChartOptions.labels"
+                        [colors]="userActivityChartOptions.colors"
+                        [legend]="userActivityChartOptions.legend"
+                        [responsive]="userActivityChartOptions.responsive"
+                    ></apx-chart>
+                </div>
+
+                <!-- Message Statistics Charts -->
+                <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
+                    <!-- MT Messages Chart -->
+                    <div class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
+                        <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">MT Message Statistics</h3>
+                        <apx-chart
+                            [series]="messageStatsMTChartOptions.series"
+                            [chart]="messageStatsMTChartOptions.chart"
+                            [plotOptions]="messageStatsMTChartOptions.plotOptions"
+                            [dataLabels]="messageStatsMTChartOptions.dataLabels"
+                            [stroke]="messageStatsMTChartOptions.stroke"
+                            [xaxis]="messageStatsMTChartOptions.xaxis"
+                            [yaxis]="messageStatsMTChartOptions.yaxis"
+                            [fill]="messageStatsMTChartOptions.fill"
+                            [colors]="messageStatsMTChartOptions.colors"
+                            [legend]="messageStatsMTChartOptions.legend"
+                            [tooltip]="messageStatsMTChartOptions.tooltip"
+                        ></apx-chart>
+                    </div>
+
+                    <!-- MX Messages Chart -->
+                    <div class="rounded-lg bg-white p-6 shadow-sm dark:bg-gray-800">
+                        <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">MX Message Statistics</h3>
+                        <apx-chart
+                            [series]="messageStatsMXChartOptions.series"
+                            [chart]="messageStatsMXChartOptions.chart"
+                            [plotOptions]="messageStatsMXChartOptions.plotOptions"
+                            [dataLabels]="messageStatsMXChartOptions.dataLabels"
+                            [stroke]="messageStatsMXChartOptions.stroke"
+                            [xaxis]="messageStatsMXChartOptions.xaxis"
+                            [yaxis]="messageStatsMXChartOptions.yaxis"
+                            [fill]="messageStatsMXChartOptions.fill"
+                            [colors]="messageStatsMXChartOptions.colors"
+                            [legend]="messageStatsMXChartOptions.legend"
+                            [tooltip]="messageStatsMXChartOptions.tooltip"
+                        ></apx-chart>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div
+                class="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row"
+                *ngIf="viewMode !== 'charts'"
+            >
+                <div class="flex items-center gap-4">
+                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                        Showing {{ (currentPage - 1) * itemsPerPage + 1 }}-{{
+                            currentPage * itemsPerPage > totalLogs ? totalLogs : currentPage * itemsPerPage
+                        }}
+                        of {{ totalLogs }} activities
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Show:</span>
+                        <select
+                            [(ngModel)]="itemsPerPage"
+                            (change)="onPageSizeChange()"
+                            class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        >
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span class="text-sm text-gray-500 dark:text-gray-400">per page</span>
+                    </div>
+                </div>
+
+                <nav class="flex items-center gap-2">
+                    <button
+                        (click)="goToPage(currentPage - 1)"
+                        [disabled]="currentPage === 1"
+                        class="rounded-lg border border-gray-300 p-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                                fill-rule="evenodd"
+                                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                clip-rule="evenodd"
+                            />
+                        </svg>
+                    </button>
+
+                    <button
+                        *ngFor="let page of getDisplayedPages()"
+                        (click)="goToPage(page)"
+                        [class.bg-primary-600]="currentPage === page"
+                        [class.text-white]="currentPage === page"
+                        class="rounded-lg border border-gray-300 px-4 py-2 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-700"
+                    >
+                        {{ page }}
+                    </button>
+
+                    <button
+                        (click)="goToPage(currentPage + 1)"
+                        [disabled]="currentPage === getTotalPages()"
+                        class="rounded-lg border border-gray-300 p-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                                fill-rule="evenodd"
+                                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                clip-rule="evenodd"
+                            />
+                        </svg>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,178 @@
+.card {
+  flex: 1; /* Allow the card to grow and fill available space */
+  border-radius: 5px;
+  padding: 20px;
+  background-color: white;
+  min-width: 250px; /* Set a minimum width for the card */
+}
+button {
+  border-radius: 5px;
+}
+mat-expansion-panel {
+  border-radius: 0;
+}
+
+/* Style the outline of the date range field when either dateStart or dateEnd is invalid */
+.small-form-field.ng-invalid.ng-touched .mat-form-field-outline {
+  border-color: red;
+}
+
+/* Style the label color when invalid */
+.small-form-field.ng-invalid.ng-touched .mat-form-field-label {
+  color: red;
+}
+
+/* Style the placeholder text color in case of an invalid state */
+.small-form-field.ng-invalid.ng-touched .mat-input-element::placeholder {
+  color: red;
+}
+
+.filter-container {
+  padding: 20px;
+  background-color: #ffffff;
+}
+
+.filter-form {
+  padding: 16px;
+}
+
+.filter-section {
+  margin-bottom: 24px;
+  background-color: #f8fafc;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.section-title {
+  color: #1a237e;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 8px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.amount-filter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.amount-operator {
+  width: 100px;
+}
+
+.amount-value {
+  flex: 1;
+}
+
+.currency-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.currency-flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.clear-btn, .apply-btn {
+  min-width: 120px;
+  height: 40px;
+}
+
+.apply-btn {
+  background-color: #0f172a;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+mat-expansion-panel {
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+mat-expansion-panel-header {
+  height: 64px !important;
+}
+
+.ml-2 {
+  margin-left: 8px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .amount-filter {
+    flex-direction: column;
+  }
+
+  .amount-operator {
+    width: 100%;
+  }
+}
+
+/* Material overrides */
+::ng-deep .mat-expansion-panel {
+  border-radius: 8px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+}
+
+::ng-deep .mat-expansion-panel-header {
+  padding: 20px 24px !important;
+}
+
+::ng-deep .mat-form-field-appearance-outline .mat-form-field-outline {
+  background-color: #ffffff;
+}
+
+::ng-deep .mat-expansion-panel-header-title {
+  color: #1a237e !important;
+  font-weight: 500;
+}
+
+::ng-deep .mat-expansion-indicator::after {
+  color: #1a237e !important;
+}
+
+/* Loading state styles */
+:host ::ng-deep .mat-form-field-disabled {
+  opacity: 0.6;
+}

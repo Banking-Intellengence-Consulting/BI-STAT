@@ -1,0 +1,166 @@
+.modal-content {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    font-family: 'Roboto', sans-serif;
+  }
+  
+  /* Form container */
+  .form-container {
+    margin-bottom: 20px;
+  }
+  
+  /* Label styling */
+  label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+    color: #333;
+    font-weight: 500;
+  }
+  
+  /* Dropdown styling */
+  .dropdown-container {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  
+  .dropdown-container select {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    background-color: #fafafa; /* Light gray background for the dropdown */
+    appearance: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .dropdown-container select:focus {
+    border-color: #007bff;
+    outline: none;
+  }
+  
+  .dropdown-container select:hover {
+    border-color: #007bff;
+  }
+  
+  .dropdown-icon {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    color: #007bff; /* Blue icon color */
+  }
+  
+  /* Input field styling */
+  .input-container {
+    position: relative;
+    margin-bottom: 15px;
+  }
+  
+  .input-icon {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    color: #007bff;
+  }
+  
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 15px 12px 40px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: border 0.3s ease;
+  }
+  
+  input[type="text"]:focus {
+    border-color: #007bff;
+    outline: none;
+  }
+  
+  /* Button styling */
+  .search-btn {
+    padding: 12px;
+    background-color: #007bff; /* Blue button */
+    color: white;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    transition: background-color 0.3s ease;
+  }
+  
+  .search-btn:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+  }
+  
+  /* Results styling */
+  .results {
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 10px;
+  }
+  
+  .results ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .results li {
+    padding: 12px;
+    border: 1px solid #ddd;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+  
+  .results li:hover {
+    background-color: #f1f1f1; /* Light gray on hover */
+    transform: scale(1.02); /* Slightly enlarges on hover */
+  }
+  
+  .result-icon {
+    margin-right: 10px;
+    color: #007bff;
+  }
+  
+  /* No results message */
+  .no-results {
+    color: #888;
+    font-size: 16px;
+  }
+  
+  /* Action buttons */
+  .actions {
+    margin-top: 20px;
+    text-align: right;
+  }
+  
+  .close-btn {
+    padding: 12px 20px;
+    background-color: #555;
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .close-btn:hover {
+    background-color: #333;
+  }
+  

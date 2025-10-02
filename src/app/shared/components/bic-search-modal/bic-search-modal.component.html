@@ -1,0 +1,322 @@
+<div class="modal-container">
+    <div class="modal-header">
+        <h2>BIC Search</h2>
+        <button mat-icon-button class="close-button" (click)="dialogRef.close()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="search-container">
+        <!-- Search type tabs -->
+        <div class="search-type-tabs">
+            <button
+                mat-button
+                [class.active]="selectedSearchMethod === 'bic'"
+                (click)="selectedSearchMethod = 'bic'; onSearchMethodChange()"
+            >
+                <mat-icon>search</mat-icon>
+                BIC Code
+            </button>
+            <button
+                mat-button
+                [class.active]="selectedSearchMethod === 'institutionCity'"
+                (click)="selectedSearchMethod = 'institutionCity'; onSearchMethodChange()"
+            >
+                <mat-icon>business</mat-icon>
+                Institution/City
+            </button>
+            <button
+                mat-button
+                [class.active]="selectedSearchMethod === 'countryCode'"
+                (click)="selectedSearchMethod = 'countryCode'; onSearchMethodChange()"
+            >
+                <mat-icon>public</mat-icon>
+                Country
+            </button>
+        </div>
+
+        <!-- Search input -->
+        <div class="search-input-wrapper" [ngSwitch]="selectedSearchMethod">
+            <mat-form-field appearance="outline" class="search-field">
+                <mat-label>{{ getSearchPlaceholder() }}</mat-label>
+                <div class="search-input-container">
+                    <input
+                        matInput
+                        *ngSwitchCase="'countryCode'"
+                        [(ngModel)]="countryCodeQuery"
+                        (ngModelChange)="onSearchClick()"
+                        placeholder="Enter 2-character country code"
+                        maxlength="2"
+                        [matTooltip]="
+                            'Use % as wildcard. Examples:\n• US - Exact match\n• %GB% - Contains GB\n• %E% - Contains E'
+                        "
+                        matTooltipPosition="above"
+                    />
+                    <input
+                        matInput
+                        *ngSwitchCase="'bic'"
+                        [(ngModel)]="bicQuery"
+                        (ngModelChange)="onSearchClick()"
+                        placeholder="Enter BIC code"
+                        [matTooltip]="
+                            'Use % as wildcard. Examples:\n• DEUTDEFF - Exact match\n• DEUT% - Starts with DEUT\n• %DEFF - Ends with DEFF\n• %DEU% - Contains DEU\n• % - Show all'
+                        "
+                        matTooltipPosition="above"
+                    />
+                    <input
+                        matInput
+                        *ngSwitchCase="'institutionCity'"
+                        [(ngModel)]="institutionCityQuery"
+                        (ngModelChange)="onSearchClick()"
+                        placeholder="Enter institution name or city"
+                        [matTooltip]="
+                            'Use % as wildcard. Examples:\n• %Bank% - Contains Bank\n• Deutsche% - Starts with Deutsche\n• %Frankfurt - Ends with Frankfurt'
+                        "
+                        matTooltipPosition="above"
+                    />
+                    <mat-icon matSuffix [matTooltip]="'Use % as wildcard character'">{{ getSearchIcon() }}</mat-icon>
+                </div>
+            </mat-form-field>
+
+            <!-- Help text -->
+            <div class="help-text">
+                <mat-icon class="help-icon">help_outline</mat-icon>
+                <span>Use % as a wildcard. Example: %DEUT% finds all BICs containing "DEUT"</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-container">
+        <!-- Loading spinner -->
+        <div class="loading-spinner" *ngIf="isLoading">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Loading BICs...</p>
+        </div>
+
+        <!-- Results list -->
+        <div class="results-list" *ngIf="!isLoading" #bicList (scroll)="onScroll($event)">
+            <!-- Results count -->
+            <div class="results-count" *ngIf="filteredBics.length > 0">Found {{ filteredBics.length }} results</div>
+
+            <mat-list>
+                <mat-list-item *ngFor="let bic of displayedBics" (click)="selectBic(bic)" class="bic-item">
+                    <mat-icon matListItemIcon>business</mat-icon>
+                    <div matListItemTitle>{{ bic.bic }}</div>
+                    <div matListItemLine>{{ bic.institutionName }}</div>
+                    <div matListItemLine class="location">{{ bic.city }}, {{ bic.country }}</div>
+                </mat-list-item>
+            </mat-list>
+
+            <!-- Loading more indicator -->
+            <div class="loading-more" *ngIf="isLoadingMore">
+                <mat-spinner diameter="30"></mat-spinner>
+                <span>Loading more...</span>
+            </div>
+
+            <!-- No more results indicator -->
+            <div class="no-more-results" *ngIf="!hasMoreResults && displayedBics.length > 0">
+                <mat-icon>done_all</mat-icon>
+                <span>End of results</span>
+            </div>
+        </div>
+
+        <!-- No results message -->
+        <div class="no-results" *ngIf="!isLoading && displayedBics.length === 0">
+            <mat-icon>search_off</mat-icon>
+            <p>No results found</p>
+            <small>Try adjusting your search criteria</small>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-container {
+        display: flex;
+        flex-direction: column;
+        height: 80vh;
+        max-height: 800px;
+        width: 100%;
+        max-width: 800px;
+        padding: 24px;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        flex-shrink: 0;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        color: #1976d2;
+        font-size: 24px;
+    }
+
+    .search-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-shrink: 0;
+    }
+
+    .search-type-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .search-type-tabs button {
+        padding: 8px 16px;
+        border-radius: 4px 4px 0 0;
+        border-bottom: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .search-type-tabs button.active {
+        color: #1976d2;
+        border-bottom-color: #1976d2;
+        background-color: rgba(25, 118, 210, 0.04);
+    }
+
+    .search-type-tabs mat-icon {
+        margin-right: 8px;
+    }
+
+    .search-input-wrapper {
+        width: 100%;
+    }
+
+    .search-field {
+        width: 100%;
+    }
+
+    .search-input-container {
+        display: flex;
+        align-items: center;
+    }
+
+    .results-container {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        background: white;
+    }
+
+    .results-count {
+        padding: 12px 16px;
+        color: #666;
+        border-bottom: 1px solid #e0e0e0;
+        background-color: #f8f9fa;
+        font-size: 14px;
+    }
+
+    .results-list {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .bic-item {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin: 4px 8px;
+        border-radius: 4px;
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+    }
+
+    .bic-item:hover {
+        background-color: #e3f2fd;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .location {
+        color: #666;
+        font-size: 0.9em;
+    }
+
+    .loading-spinner,
+    .loading-more,
+    .no-more-results {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        gap: 12px;
+        color: #666;
+    }
+
+    .no-results {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 48px;
+        color: #666;
+        height: 100%;
+    }
+
+    .no-results mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        margin-bottom: 16px;
+    }
+
+    .no-results small {
+        color: #999;
+        margin-top: 8px;
+    }
+
+    /* Scrollbar styling */
+    .results-list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .results-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    .results-list::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+
+    .results-list::-webkit-scrollbar-thumb:hover {
+        background: #666;
+    }
+
+    /* Material list item styles */
+    ::ng-deep .mat-mdc-list-item {
+        margin: 4px 0 !important;
+    }
+
+    .help-text {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+        font-size: 12px;
+        margin-top: -8px;
+        margin-bottom: 16px;
+        padding: 0 4px;
+    }
+
+    .help-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: #1976d2;
+    }
+</style>

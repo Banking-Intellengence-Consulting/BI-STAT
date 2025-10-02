@@ -1,0 +1,152 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-hidden">
+  <!-- Header -->
+  <div
+    class="bg-default flex flex-0 flex-col p-6 pb-22 dark:bg-transparent sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:pb-28 sm:pt-12"
+  >
+    <div class="min-w-0 flex-1">
+      <!-- Breadcrumbs -->
+      <div>
+        <div class="hidden flex-wrap items-center font-medium sm:flex">
+          <div>
+            <a class="whitespace-nowrap text-primary-500">Directory</a>
+          </div>
+          <div class="ml-1 flex items-center whitespace-nowrap">
+            <mat-icon
+              class="text-secondary icon-size-5"
+              [svgIcon]="'heroicons_mini:chevron-right'"
+            ></mat-icon>
+            <a class="ml-1 text-primary-500">MT</a>
+          </div>
+          <div class="ml-1 flex items-center whitespace-nowrap">
+            <mat-icon
+              class="text-secondary icon-size-5"
+              [svgIcon]="'heroicons_mini:chevron-right'"
+            ></mat-icon>
+            <span class="text-secondary ml-1">Overview</span>
+          </div>
+        </div>
+
+      </div>
+      <!-- Title -->
+      <div class="mt-2">
+        <h2 class="truncate text-3xl font-extrabold leading-7 tracking-tight sm:leading-10 md:text-4xl">
+          MT Sent Messages
+        </h2>
+      </div>
+    </div>
+    
+    
+    <!-- Actions -->
+    <div class="mt-6 flex shrink-0 items-center sm:ml-4 sm:mt-0 w-full sm:w-auto gap-4">
+      
+    
+      
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div
+    class="bg-card -mt-24 flex-auto overflow-y-auto rounded-t-2xl p-6 shadow sm:p-10"
+    cdkScrollable
+  >
+  <message-filter
+  [type]="'converted'"
+  (onFilter)="onFilterMessages($event)"
+  (clear)="onClearFilter()"
+  ></message-filter>
+  <div class="container mt-4">
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 w-full border border-gray-200 rounded-lg shadow-sm" *ngIf="dataSource.data.length">
+        <!-- Message Column -->
+        <ng-container matColumnDef="message">
+          <th mat-header-cell *matHeaderCellDef class="bg-gray-100 text-left px-4 py-2 text-sm font-semibold text-gray-600">
+            Message
+          </th>
+          <td mat-cell *matCellDef="let msg" class="px-4 py-2 text-sm text-gray-800">
+            {{ msg.id }}
+          </td>
+        </ng-container>
+  
+        <!-- Original Message Column -->
+        <ng-container matColumnDef="originalmessage">
+          <th mat-header-cell *matHeaderCellDef class="bg-gray-100 text-center px-4 py-2 text-sm font-semibold text-gray-600">
+            Original Message
+          </th>
+          <td mat-cell *matCellDef="let msg" class="px-4 py-2 text-sm text-gray-800 text-center">
+            <button
+              mat-raised-button
+              color="primary"
+              class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-1 px-3 rounded shadow-md transition duration-200"
+              (click)="openMessageDialog(msg.out)"
+            >
+              View MT Message
+            </button>
+          </td>
+        </ng-container>
+  
+        <!-- Creation Date Column -->
+        <ng-container matColumnDef="creationdate">
+          <th mat-header-cell *matHeaderCellDef class="bg-gray-100 text-left px-4 py-2 text-sm font-semibold text-gray-600">
+            Creation Date
+          </th>
+          <td mat-cell *matCellDef="let msg" class="px-4 py-2 text-sm text-gray-800">
+            {{ msg.creationTime | date: 'medium' }}
+          </td>
+        </ng-container>
+  
+        <!-- Conversion Result Column -->
+        <ng-container matColumnDef="conversionresult">
+          <th mat-header-cell *matHeaderCellDef class="bg-gray-100 text-center px-4 py-2 text-sm font-semibold text-gray-600">
+            Conversion Result
+          </th>
+          <td mat-cell *matCellDef="let msg" class="px-4 py-2 text-sm text-gray-800 text-center">
+            <ng-container *ngIf="msg.xml && !msg.xml.includes('No conversion result'); else noConversion">
+              <button
+                mat-raised-button
+                color="primary"
+                class="bg-green-500 hover:bg-green-600 text-white font-medium py-1 px-3 rounded shadow-md transition duration-200"
+                (click)="openMxMessageDialog(msg.xml)"
+              >
+                View MX Message
+              </button>
+            </ng-container>
+            <ng-template #noConversion>
+              <span class="text-gray-500">No conversion result</span>
+            </ng-template>
+          </td>
+        </ng-container>
+  
+        <!-- Conversion Date Column -->
+        <ng-container matColumnDef="conversiondate">
+          <th mat-header-cell *matHeaderCellDef class="bg-gray-100 text-left px-4 py-2 text-sm font-semibold text-gray-600">
+            Conversion Date
+          </th>
+          <td mat-cell *matCellDef="let msg" class="px-4 py-2 text-sm text-gray-800">
+            <ng-container *ngIf="msg.conversionTime !== 'No conversion time'; else noConversionDate">
+              {{ msg.conversionTime | date: 'medium' }}
+            </ng-container>
+            <ng-template #noConversionDate>
+              <span class="text-gray-500">No conversion time</span>
+            </ng-template>
+          </td>
+        </ng-container>
+  
+        <!-- Header Row -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns" class="border-b border-gray-200"></tr>
+  
+        <!-- Data Row -->
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="hover:bg-gray-50 transition duration-150"></tr>
+      </table>
+  
+      <!-- Paginator -->
+      <mat-paginator
+        class="paginator mt-4"
+        [length]="messages.length"
+        [pageSize]="10"
+        [pageSizeOptions]="[5, 10, 20]"
+        showFirstLastButtons
+      ></mat-paginator>
+    </div>
+  </div>
+  </div>
+</div>

@@ -1,0 +1,424 @@
+<div class="validation-container">
+    <mat-card class="validation-card">
+        <mat-card-content>
+            <div class="validation-status" [ngClass]="validationResults.status">
+                <div class="status-content">
+                    <mat-icon class="status-icon">
+                        {{
+                            validationResults.status === 'success'
+                                ? 'check_circle'
+                                : validationResults.status === 'warning'
+                                  ? 'warning'
+                                  : 'error'
+                        }}
+                    </mat-icon>
+                    <div class="status-text">
+                        <h3>{{ validationResults.status | titlecase }}</h3>
+                        <p>{{ getStatusMessage(validationResults.status) }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Validation Issues -->
+            <section class="validation-section">
+                <div class="section-header">
+                    <mat-icon class="section-icon">description</mat-icon>
+                    <h3 class="section-title">Header Validation</h3>
+                </div>
+                <mat-list *ngIf="headerValidationIssues.length > 0" class="validation-list">
+                    <mat-list-item *ngFor="let issue of headerValidationIssues" [ngClass]="issue.type">
+                        <mat-icon matListItemIcon class="issue-icon">
+                            {{ issue.type === 'error' ? 'error' : 'warning' }}
+                        </mat-icon>
+                        <div class="issue-content">
+                            <div class="issue-title">{{ issue.field }}</div>
+                            <div class="issue-message">{{ issue.message }}</div>
+                        </div>
+                    </mat-list-item>
+                </mat-list>
+                <div *ngIf="headerValidationIssues.length === 0" class="no-issues-section">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>No header issues</span>
+                </div>
+            </section>
+
+            <!-- Body Validation Errors -->
+            <section class="validation-section">
+                <div class="section-header">
+                    <mat-icon class="section-icon">checklist</mat-icon>
+                    <h3 class="section-title">Body Validation</h3>
+                </div>
+
+                <!-- Sequence Validation Errors -->
+                <ng-container *ngIf="formValidationErrors.length > 0">
+                    <ng-container *ngFor="let seqName of getUniqueSequences(formValidationErrors)">
+                        <div class="sequence-block">
+                            <div class="sequence-title">{{ seqName }}</div>
+                            <mat-list class="validation-list">
+                                <ng-container *ngFor="let error of formValidationErrors">
+                                    <mat-list-item *ngIf="error.fieldName.startsWith(seqName)" class="error">
+                                        <mat-icon matListItemIcon class="issue-icon">error</mat-icon>
+                                        <div class="issue-content">
+                                            <div class="issue-title">
+                                                Field {{ error.fieldName.split('.')[1]?.replace('F', '') }}
+                                            </div>
+                                            <div class="issue-message">
+                                                {{ error.fieldDescription }}
+                                                <ng-container *ngFor="let err of error.errors | keyvalue">
+                                                    <span class="error-detail">
+                                                        {{
+                                                            err.key === 'required'
+                                                                ? 'is required'
+                                                                : err.value?.message ||
+                                                                  err.value?.requiredLength ||
+                                                                  'Invalid'
+                                                        }}
+                                                    </span>
+                                                </ng-container>
+                                            </div>
+                                        </div>
+                                    </mat-list-item>
+                                </ng-container>
+                            </mat-list>
+                        </div>
+                    </ng-container>
+
+                    <!-- Regular Field Validation Errors -->
+                    <ng-container *ngIf="hasRegularFieldErrors(formValidationErrors)">
+                        <mat-list class="validation-list">
+                            <ng-container *ngFor="let error of getRegularFieldErrors(formValidationErrors)">
+                                <mat-list-item class="error">
+                                    <mat-icon matListItemIcon class="issue-icon">error</mat-icon>
+                                    <div class="issue-content">
+                                        <div class="issue-title">Field {{ error.fieldName.replace('F', '') }}</div>
+                                        <div class="issue-message">
+                                            {{ error.fieldDescription }}
+                                            <ng-container *ngFor="let err of error.errors | keyvalue">
+                                                <span class="error-detail">
+                                                    {{
+                                                        err.key === 'required'
+                                                            ? 'is required'
+                                                            : err.value?.message ||
+                                                              err.value?.requiredLength ||
+                                                              'Invalid'
+                                                    }}
+                                                </span>
+                                            </ng-container>
+                                        </div>
+                                    </div>
+                                </mat-list-item>
+                            </ng-container>
+                        </mat-list>
+                    </ng-container>
+                </ng-container>
+
+                <div *ngIf="formValidationErrors.length === 0" class="no-issues-section">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>No validation issues</span>
+                </div>
+            </section>
+            <!-- Network Validation Issues -->
+            <section class="validation-section">
+                <div class="section-header">
+                    <mat-icon class="section-icon">cloud</mat-icon>
+                    <h3 class="section-title">Network Validation Rules</h3>
+                </div>
+                <mat-list *ngIf="networkValidationIssues.length > 0" class="validation-list">
+                    <mat-list-item *ngFor="let issue of networkValidationIssues" [ngClass]="issue.type">
+                        <mat-icon matListItemIcon class="issue-icon">
+                            {{ issue.type === 'error' ? 'error' : 'warning' }}
+                        </mat-icon>
+                        <div class="issue-content">
+                            <div class="issue-title">{{ issue.field }}</div>
+                            <div class="issue-message">
+                                {{ issue.message }}
+                                <span class="rule-tag">[{{ issue.rule }}]</span>
+                            </div>
+                        </div>
+                    </mat-list-item>
+                </mat-list>
+                <div *ngIf="networkValidationIssues.length === 0" class="no-issues-section">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>No network rule issues</span>
+                </div>
+            </section>
+
+            <!-- If all sections have no issues -->
+            <div *ngIf="validationResults.issues.length === 0" class="no-issues">
+                <mat-icon>check_circle</mat-icon>
+                <span>No validation issues found</span>
+            </div>
+        </mat-card-content>
+        <mat-card-actions>
+            <button
+                mat-button
+                color="primary"
+                (click)="updateStatus()"
+                [disabled]="validationResults.status === 'error'"
+                class="action-button"
+            >
+                {{
+                    validationResults.status === 'success'
+                        ? 'Proceed'
+                        : validationResults.status === 'warning'
+                          ? 'Proceed with Warnings'
+                          : 'Fix Errors'
+                }}
+            </button>
+        </mat-card-actions>
+    </mat-card>
+</div>
+
+<style>
+    .validation-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .validation-card {
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .validation-status {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        padding: 16px;
+        border-radius: 8px;
+    }
+
+    .status-content {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .status-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+    }
+
+    .status-text h3 {
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .status-text p {
+        margin: 4px 0 0;
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+
+    .validation-status.success {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .validation-status.warning {
+        background-color: #fff3e0;
+        color: #ef6c00;
+    }
+
+    .validation-status.error {
+        background-color: #ffebee;
+        color: #c62828;
+    }
+
+    .validation-section {
+        margin-bottom: 32px;
+        padding: 16px;
+        border-radius: 8px;
+        background-color: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .section-icon {
+        color: #666;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+        color: #333;
+    }
+
+    .validation-list {
+        padding: 0;
+    }
+
+    /* Fix for truncated list items */
+    .validation-list mat-list-item {
+        height: auto !important;
+        margin-bottom: 12px;
+        padding: 12px;
+        border-radius: 4px;
+        background-color: #f8f9fa;
+    }
+
+    .validation-list mat-list-item:hover {
+        background-color: #f1f3f4;
+    }
+
+    .validation-list .issue-content {
+        width: 100%;
+        padding: 8px 0;
+    }
+
+    .validation-list .issue-title {
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 4px;
+    }
+
+    .validation-list .issue-message {
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        white-space: normal;
+        overflow: visible;
+    }
+
+    .validation-list .error-detail {
+        display: block;
+        margin-top: 4px;
+        color: #d32f2f;
+        font-size: 0.85rem;
+    }
+
+    .validation-list .issue-icon {
+        margin-right: 12px;
+        color: #d32f2f;
+    }
+
+    .error mat-icon {
+        color: #d32f2f;
+    }
+
+    .warning mat-icon {
+        color: #f57c00;
+    }
+
+    .no-issues-section {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px;
+        background-color: #e8f5e9;
+        border-radius: 4px;
+        color: #2e7d32;
+    }
+
+    .no-issues-section mat-icon {
+        color: #2e7d32;
+    }
+
+    .action-button {
+        margin-top: 16px;
+        padding: 8px 24px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .validation-container {
+            padding: 12px;
+        }
+
+        .validation-list mat-list-item {
+            padding: 8px;
+        }
+
+        .validation-list .issue-content {
+            padding: 4px 0;
+        }
+    }
+
+    /* Override Material styles */
+    ::ng-deep .validation-list .mat-mdc-list-item {
+        height: auto !important;
+        width: 100% !important;
+    }
+
+    ::ng-deep .validation-list .mat-mdc-list-item-content {
+        height: auto !important;
+        padding: 8px !important;
+    }
+
+    ::ng-deep .validation-list .mdc-list-item__content {
+        height: auto !important;
+        padding: 8px !important;
+    }
+
+    ::ng-deep .validation-list .mat-mdc-list-item-title {
+        white-space: normal !important;
+    }
+
+    .sequence-block {
+        margin-bottom: 20px;
+        padding: 16px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #1976d2;
+    }
+
+    .regular-fields-block {
+        margin-top: 24px;
+        padding: 16px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .sequence-title {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #1976d2;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .regular-fields-title {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #666;
+        margin-bottom: 12px;
+        padding-left: 8px;
+        border-left: 4px solid #666;
+    }
+
+    .sequence-title::before {
+        content: '';
+        display: inline-block;
+        width: 4px;
+        height: 4px;
+        background-color: currentColor;
+        border-radius: 50%;
+    }
+
+    .validation-list {
+        padding: 0;
+    }
+
+    .validation-list .error {
+        margin-bottom: 8px;
+    }
+
+    .validation-list mat-list-item {
+        background-color: white;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+</style>

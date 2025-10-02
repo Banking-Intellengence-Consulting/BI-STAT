@@ -1,0 +1,235 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-hidden">
+    <!-- Header -->
+    <div
+        class="bg-default flex flex-0 flex-col p-6 pb-22 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:pb-28 sm:pt-6 dark:bg-transparent"
+    >
+        <div class="min-w-0 flex-1">
+            <!-- Breadcrumbs -->
+            <div>
+                <div class="flex">
+                    <a
+                        class="text-secondary -ml-1.5 inline-flex items-center font-medium"
+                        [routerLink]="'./..'"
+                    >
+                        <mat-icon
+                            class="text-secondary icon-size-5"
+                            [svgIcon]="'heroicons_solid:chevron-left'"
+                        ></mat-icon>
+                        <span class="ml-1">Back</span>
+                    </a>
+                </div>
+                <div
+                    class="mt-2 hidden flex-wrap items-center font-medium sm:flex"
+                >
+                    <div>
+                        <a class="whitespace-nowrap text-primary-500"
+                            >User Management</a
+                        >
+                    </div>
+
+                    <div class="ml-1 flex items-center whitespace-nowrap">
+                        <mat-icon
+                            class="text-secondary icon-size-5"
+                            [svgIcon]="'heroicons_mini:chevron-right'"
+                        ></mat-icon>
+                        <span class="text-secondary ml-1"
+                            >Permission Approval</span
+                        >
+                    </div>
+                </div>
+            </div>
+            <!-- Title -->
+            <div class="">
+                <h2
+                    class="truncate text-3xl font-extrabold leading-7 tracking-tight sm:leading-10 md:text-4xl"
+                >
+                    Permission Approval
+                </h2>
+            </div>
+        </div>
+        <!-- Actions -->
+        <!-- <div class="mt-6 flex shrink-0 items-center sm:ml-4 sm:mt-0">
+            <button mat-stroked-button>
+                <mat-icon
+                    class="icon-size-4"
+                    [svgIcon]="'heroicons_mini:pencil-square'"
+                ></mat-icon>
+                <span class="ml-2">Edit</span>
+            </button>
+            <button class="ml-3" mat-flat-button [color]="'primary'">
+                <mat-icon
+                    class="icon-size-4"
+                    [svgIcon]="'heroicons_mini:link'"
+                ></mat-icon>
+                <span class="ml-2">View</span>
+            </button>
+        </div> -->
+    </div>
+
+    <!-- Main -->
+    <div
+        class="bg-card -mt-24 flex-auto overflow-y-auto rounded-t-2xl p-6 shadow sm:p-10"
+        cdkScrollable
+    >
+        <div class="container mt-4">
+            <div class="table-container">
+                <table
+                    mat-table
+                    [dataSource]="dataSource"
+                    class="security-table user-table"
+                    matSort
+                >
+                    <ng-container matColumnDef="permission">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Permission
+                        </th>
+                        <td mat-cell *matCellDef="let req">
+                            {{ req.permission }}
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="userEmail">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Email
+                        </th>
+                        <td mat-cell *matCellDef="let req">
+                            {{ req.userEmail }}
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="createdBy">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Created by
+                        </th>
+                        <td mat-cell *matCellDef="let req">
+                            {{ req.createdBy }}
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="createdAt">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            Created at
+                        </th>
+                        <td mat-cell *matCellDef="let req">
+                            {{ formatTimeStamp(req.createdAt) }}
+                        </td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef>Actions</th>
+                        <td mat-cell *matCellDef="let req">
+                            <div class="action-buttons">
+                                <button
+                                    mat-button
+                                    [color]="
+                                        req.action === 'DELETING APPROVAL'
+                                            ? 'warn'
+                                            : 'primary'
+                                    "
+                                    (click)="
+                                        req.action === 'DELETING APPROVAL'
+                                            ? approveDeletion(req)
+                                            : approveUser(req)
+                                    "
+                                    [disabled]="isCreator(req)"
+                                    [ngClass]="{
+                                        'approve-btn':
+                                            !isCreator(req) &&
+                                            req.action !== 'DELETING APPROVAL',
+                                        'pending-btn': isCreator(req),
+                                        'delete-btn':
+                                            req.action ===
+                                                'DELETING APPROVAL' &&
+                                            !isCreator(req),
+                                    }"
+                                >
+                                    <span class="button-content">
+                                        <mat-icon
+                                            class="action-icon"
+                                            *ngIf="isCreator(req)"
+                                            >hourglass_empty</mat-icon
+                                        >
+                                        <mat-icon
+                                            class="action-icon"
+                                            *ngIf="
+                                                !isCreator(req) &&
+                                                req.action === 'ADDING APPROVAL'
+                                            "
+                                            >check_circle</mat-icon
+                                        >
+                                        <mat-icon
+                                            class="action-icon"
+                                            *ngIf="
+                                                !isCreator(req) &&
+                                                req.action ===
+                                                    'DELETING APPROVAL'
+                                            "
+                                            >delete</mat-icon
+                                        >
+                                        <span class="button-text">
+                                            <ng-container
+                                                *ngIf="
+                                                    req.action ===
+                                                    'ADDING APPROVAL'
+                                                "
+                                            >
+                                                {{
+                                                    isCreator(req)
+                                                        ? 'Pending'
+                                                        : 'Approve'
+                                                }}
+                                            </ng-container>
+                                            <ng-container
+                                                *ngIf="
+                                                    req.action ===
+                                                    'DELETING APPROVAL'
+                                                "
+                                            >
+                                                {{
+                                                    isCreator(req)
+                                                        ? 'Pending'
+                                                        : 'Approve Deletion'
+                                                }}
+                                            </ng-container>
+                                        </span>
+                                    </span>
+                                </button>
+                                <button
+                                    class="delete-btn"
+                                    *ngIf="req.action !== 'PENDING'"
+                                    mat-button
+                                    color="warn"
+                                    (click)="disapproveRequest(req)"
+                                    [disabled]="isCreator(req)"
+                                    [ngClass]="{
+                                        'delete-btn': !isCreator(req),
+                                    }"
+                                >
+                                    <mat-icon>cancel</mat-icon> Disapprove
+                                </button>
+                            </div>
+                        </td>
+                    </ng-container>
+
+                    <tr
+                        mat-header-row
+                        *matHeaderRowDef="displayedColumns"
+                        class="header-cell"
+                    ></tr>
+                    <tr
+                        mat-row
+                        *matRowDef="let row; columns: displayedColumns"
+                        class="data-row"
+                    ></tr>
+                </table>
+
+                <mat-paginator
+                    class="paginator"
+                    [pageSize]="5"
+                    [pageSizeOptions]="[5, 10, 20]"
+                    showFirstLastButtons
+                ></mat-paginator>
+            </div>
+        </div>
+    </div>
+</div>

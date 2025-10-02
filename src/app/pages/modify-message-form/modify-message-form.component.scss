@@ -1,0 +1,66 @@
+.form-container {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+
+    .message-form-card {
+        .mat-card-header {
+            margin-bottom: 24px;
+        }
+
+        .step-actions {
+            margin-top: 24px;
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+        }
+    }
+}
+
+.message-form-card {
+    margin-bottom: 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+
+    mat-card-header {
+        margin-bottom: 24px;
+
+        mat-card-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        mat-card-subtitle {
+            font-size: 16px;
+            color: rgba(0, 0, 0, 0.6);
+        }
+    }
+
+    mat-card-content {
+        .step-content {
+            margin-top: 24px;
+        }
+    }
+
+    mat-card-actions {
+        padding: 16px;
+        gap: 12px;
+        display: flex;
+        justify-content: flex-end;
+    }
+}
+
+// Style for form fields
+::ng-deep {
+    .mat-horizontal-stepper-header-container {
+        margin-bottom: 24px;
+    }
+
+    .mat-step-header {
+        &.mat-step-header-selected {
+            background-color: rgba(63, 81, 181, 0.1);
+        }
+    }
+}

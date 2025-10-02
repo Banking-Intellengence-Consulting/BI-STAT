@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>Filter Users</h2>
+<mat-dialog-content class="filter-dialog-content">
+  <mat-form-field appearance="fill">
+    <mat-label>Connection Status</mat-label>
+    <mat-select [(value)]="selectedConnectionStatus">
+      <mat-option value="">All</mat-option>
+      <mat-option value="online">Online</mat-option>
+      <mat-option value="offline">Offline</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="fill">
+    <mat-label>Account Status</mat-label>
+    <mat-select [(value)]="selectedAccountStatus">
+      <mat-option value="">All</mat-option>
+      <mat-option value="enabled">Enabled</mat-option>
+      <mat-option value="disabled">Disabled</mat-option>
+    </mat-select>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button mat-button (click)="onApply()">Apply</button>
+</mat-dialog-actions>

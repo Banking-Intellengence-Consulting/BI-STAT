@@ -1,0 +1,31 @@
+<div class="popup-dialog">
+    <h2 mat-dialog-title>
+        <mat-icon [ngClass]="data.status">
+            {{ data.status === 'error' ? 'error' : 'warning' }}
+        </mat-icon>
+        Network Validation {{ data.status | titlecase }}
+    </h2>
+
+    <mat-dialog-content class="dialog-content">
+        <div class="issue-details">
+            <div class="field-info">
+                <span class="label">Field:</span>
+                <span class="value">{{ data.field }}</span>
+            </div>
+            <div class="rule-info">
+                <span class="label">Rule:</span>
+                <span class="value">{{ data.rule }}</span>
+            </div>
+            <div class="message">
+                {{ data.message }}
+            </div>
+        </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button (click)="onDismiss()">Dismiss</button>
+        <button mat-raised-button color="primary" (click)="onAcknowledge()">
+            Acknowledge
+        </button>
+    </mat-dialog-actions>
+</div>

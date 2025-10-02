@@ -1,0 +1,302 @@
+<div class="message-dialog">
+    <h2 mat-dialog-title>
+        <div class="dialog-header">
+            <span class="dialog-title">Message Details</span>
+            <span [ngClass]="getStatusClass(data.status)" class="status-badge">
+                {{ data.status }}
+            </span>
+        </div>
+    </h2>
+
+    <mat-dialog-content>
+        <div class="message-metadata">
+            <div class="metadata-item">
+                <span class="metadata-label">From:</span>
+                <span class="metadata-value">{{ data.creator }}</span>
+            </div>
+
+            <div class="metadata-item">
+                <span class="metadata-label">Date:</span>
+                <span class="metadata-value">{{
+                    data.creationTime | date: 'medium'
+                }}</span>
+            </div>
+        </div>
+
+        <mat-tab-group>
+            <!-- Normal View -->
+            <mat-tab label="Normal View">
+                <div class="message-content">
+                    <h3>Message:</h3>
+                    <div class="message-text">{{ data.content }}</div>
+                </div>
+            </mat-tab>
+
+            <!-- History View -->
+            <mat-tab label="History">
+                <div class="message-content">
+                    <h3>Message History</h3>
+                    <div class="history-timeline">
+                        <div
+                            class="timeline-item"
+                            *ngFor="let action of data.history"
+                        >
+                            <div
+                                class="timeline-content"
+                                [class.expandable]="
+                                    hasDetailsToShow(parseHistoryAction(action))
+                                "
+                                (click)="
+                                    hasDetailsToShow(
+                                        parseHistoryAction(action)
+                                    ) &&
+                                        toggleActionExpansion(
+                                            parseHistoryAction(
+                                                action
+                                            ).timestamp.toString()
+                                        )
+                                "
+                            >
+                                <div class="timeline-header">
+                                    <span class="timeline-action">{{
+                                        parseHistoryAction(action).action
+                                    }}</span>
+                                    <span class="timeline-timestamp">{{
+                                        parseHistoryAction(action).timestamp
+                                            | date: 'medium'
+                                    }}</span>
+                                </div>
+                                <div class="timeline-details">
+                                    <span class="timeline-performer"
+                                        >By:
+                                        {{
+                                            parseHistoryAction(action).performer
+                                        }}</span
+                                    >
+                                    <span
+                                        class="timeline-status"
+                                        [ngClass]="
+                                            'status-' +
+                                            parseHistoryAction(
+                                                action
+                                            ).status.toLowerCase()
+                                        "
+                                    >
+                                        Status:
+                                        {{ parseHistoryAction(action).status }}
+                                    </span>
+                                    <mat-icon
+                                        *ngIf="
+                                            hasDetailsToShow(
+                                                parseHistoryAction(action)
+                                            )
+                                        "
+                                        class="expand-icon"
+                                        [class.expanded]="
+                                            isActionExpanded(
+                                                parseHistoryAction(
+                                                    action
+                                                ).timestamp.toString()
+                                            )
+                                        "
+                                    >
+                                        expand_more
+                                    </mat-icon>
+                                </div>
+
+                                <div
+                                    class="timeline-expanded-content"
+                                    *ngIf="
+                                        isActionExpanded(
+                                            parseHistoryAction(
+                                                action
+                                            ).timestamp.toString()
+                                        )
+                                    "
+                                >
+                                    <ng-container
+                                        *ngIf="
+                                            parseHistoryAction(action)
+                                                .action === 'Content Updated'
+                                        "
+                                    >
+                                        <div class="view-toggle-buttons">
+                                            <button
+                                                mat-button
+                                                [class.active]="
+                                                    !showFullContent
+                                                "
+                                                (click)="
+                                                    toggleView($event, false)
+                                                "
+                                            >
+                                                <mat-icon>compare</mat-icon>
+                                                Show Changes
+                                            </button>
+                                            <button
+                                                mat-button
+                                                [class.active]="showFullContent"
+                                                (click)="
+                                                    toggleView($event, true)
+                                                "
+                                            >
+                                                <mat-icon>description</mat-icon>
+                                                Show Full Content
+                                            </button>
+                                        </div>
+
+                                        <div
+                                            class="content-comparison"
+                                            *ngIf="!showFullContent"
+                                        >
+                                            <div class="diff-section-header">
+                                                <span
+                                                    >Changes in Message
+                                                    Content</span
+                                                >
+                                                <button
+                                                    mat-icon-button
+                                                    (click)="copyDiffContent()"
+                                                    matTooltip="Copy content"
+                                                >
+                                                    <mat-icon
+                                                        >content_copy</mat-icon
+                                                    >
+                                                </button>
+                                            </div>
+                                            <ng-container
+                                                *ngFor="
+                                                    let line of getDiffLines();
+                                                    let i = index
+                                                "
+                                            >
+                                                <div
+                                                    class="diff-line"
+                                                    [ngClass]="line.type"
+                                                >
+                                                    <span
+                                                        class="diff-line-number"
+                                                        >{{ i + 1 }}</span
+                                                    >
+                                                    <span
+                                                        class="diff-content"
+                                                        >{{
+                                                            line.content
+                                                        }}</span
+                                                    >
+                                                </div>
+                                            </ng-container>
+                                        </div>
+
+                                        <div
+                                            class="full-content-comparison"
+                                            *ngIf="showFullContent"
+                                        >
+                                            <div class="content-section">
+                                                <div class="content-header">
+                                                    <h4>Previous Content:</h4>
+                                                    <button
+                                                        mat-icon-button
+                                                        (click)="
+                                                            copyOldContent()
+                                                        "
+                                                        matTooltip="Copy content"
+                                                    >
+                                                        <mat-icon
+                                                            >content_copy</mat-icon
+                                                        >
+                                                    </button>
+                                                </div>
+                                                <pre>{{ data.oldContent }}</pre>
+                                            </div>
+                                            <div class="content-section">
+                                                <div class="content-header">
+                                                    <h4>Current Content:</h4>
+                                                    <button
+                                                        mat-icon-button
+                                                        (click)="
+                                                            copyCurrentContent()
+                                                        "
+                                                        matTooltip="Copy content"
+                                                    >
+                                                        <mat-icon
+                                                            >content_copy</mat-icon
+                                                        >
+                                                    </button>
+                                                </div>
+                                                <pre>{{ data.message }}</pre>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+
+                                    <ng-container
+                                        *ngIf="
+                                            parseHistoryAction(action).details
+                                        "
+                                    >
+                                        <div class="action-details">
+                                            <h4>Additional Details:</h4>
+                                            <p>
+                                                {{
+                                                    parseHistoryAction(action)
+                                                        .details
+                                                }}
+                                            </p>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+
+            <!-- JSON View -->
+            <mat-tab label="JSON View">
+                <div class="message-content">
+                    <h3>Message (JSON):</h3>
+                    <pre class="message-json">{{ jsonView }}</pre>
+                </div>
+            </mat-tab>
+
+            <!-- XML View -->
+            <mat-tab label="XML View">
+                <div class="message-content">
+                    <div class="message-header">
+                        <h3>Message (XML):</h3>
+                        <button
+                            mat-raised-button
+                            color="primary"
+                            (click)="convertToIso20022()"
+                        >
+                            Convert to MX
+                        </button>
+                    </div>
+                    <pre class="message-xml">{{ xmlView }}</pre>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <ng-container *ngIf="context === 'approve'">
+            <button
+                mat-button
+                class="approve-button"
+                color="primary"
+                (click)="approveMessage()"
+            >
+                Approve
+            </button>
+            <button
+                mat-button
+                color="warn"
+                class="reject-button"
+                (click)="rejectMessage()"
+            >
+                Reject
+            </button>
+        </ng-container>
+        <button mat-button mat-dialog-close>Close</button>
+    </mat-dialog-actions>
+</div>

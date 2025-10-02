@@ -1,0 +1,15 @@
+.flex {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.card {
+  flex: 1; /* Allow the card to grow and fill available space */
+  height: 450px;
+  border-radius: 5px;
+  padding: 10px;
+  background-color: white;
+  min-width: 250px; /* Set a minimum width for the card */
+}

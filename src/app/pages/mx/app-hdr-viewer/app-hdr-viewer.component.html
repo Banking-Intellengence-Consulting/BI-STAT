@@ -1,0 +1,163 @@
+<div class="page-container">
+  <div class="form-container">
+    <h2 class="form-title">🖹 Application Header</h2>
+
+    <ng-container *ngFor="let el of elements">
+      <ng-container [ngTemplateOutlet]="renderElement" [ngTemplateOutletContext]="{ element: el }"></ng-container>
+    </ng-container>
+
+    <ng-template #renderElement let-element="element">
+      <div class="element-card">
+        <div
+          class="element-header"
+          (click)="!isSimple(element) && toggle(element)"
+        >
+        <div class="name-arrow-wrapper">
+          <span *ngIf="!isSimple(element)" [class.arrow-down]="element.showChildren" class="arrow">▶</span>
+          <span class="element-name">{{ element.value || element.name }}</span>
+
+          
+        </div>
+
+          
+
+          <ng-container *ngIf="getTooltip(element)">
+            <div class="tooltip-container">
+              <div class="tooltip-icon">?</div>
+              <div class="tooltip-text">
+                <pre>{{ getTooltip(element) }}</pre>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        
+
+        <ng-container *ngIf="isSimple(element)">
+          <div class="element-body">
+            <!-- Check if Ccy -->
+            <ng-container *ngIf="element.name === 'Ccy'; else checkBICFI">
+              <select
+                class="input-field flex items-center gap-2"
+                [(ngModel)]="element.userInput"
+                (ngModelChange)="formValues[element.name] = element.userInput"
+                (ngModelChange)="updateUserInput(element)"
+                [disabled]="mode === 'approve'"
+              >
+                <option *ngFor="let currency of currencies" [value]="currency.code">
+                  <img [src]="currency.flag" alt="{{ currency.code }}" class="inline-block w-5 h-5 mr-2" />
+                  {{ currency.code }}
+                </option>
+              </select>
+            </ng-container>
+
+            <!-- Check if BICFI -->
+            <ng-template #checkBICFI>
+              <ng-container *ngIf="element.name === 'BICFI'; else checkAnyBIC">
+                <div class="flex items-center gap-2">
+                  <select
+                    class="input-field flex-1"
+                    [(ngModel)]="element.userInput"
+                    (ngModelChange)="formValues[element.name] = element.userInput"
+                    (ngModelChange)="updateUserInput(element)"
+                    [disabled]="mode === 'approve'"
+                  >
+                    <option *ngFor="let bic of bics" [value]="bic.bic">
+                      {{ bic.bic }}
+                    </option>
+                  </select>
+                  <button
+                    class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-1 px-3 rounded shadow-md transition duration-200"
+                    (click)="openBicSearchModal(element)"
+                  >
+                    <mat-icon>search</mat-icon>
+                  </button>
+                </div>
+              </ng-container>
+            </ng-template>
+
+            <ng-template #checkAnyBIC>
+              <ng-container *ngIf="element.name === 'AnyBIC'; else otherInputs">
+                <div class="flex items-center gap-2">
+                  <select
+                    class="input-field flex-1"
+                    [(ngModel)]="element.userInput"
+                    (ngModelChange)="formValues[element.name] = element.userInput"
+                    (ngModelChange)="updateUserInput(element)"
+                    [disabled]="mode === 'approve'"
+                  >
+                    <option *ngFor="let bic of bics" [value]="bic.bic">
+                      {{ bic.bic }}
+                    </option>
+                  </select>
+                  <button
+                    class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-1 px-3 rounded shadow-md transition duration-200"
+                    (click)="openBicSearchModal(element)"
+                  >
+                    <mat-icon>search</mat-icon>
+                  </button>
+                </div>
+              </ng-container>
+            </ng-template>
+
+            <!-- Other Inputs -->
+            <ng-template #otherInputs>
+              <!-- Check if Enumeration -->
+              <ng-container *ngIf="isEnumeration(element); else nonEnumInput">
+                <select class="input-field" [(ngModel)]="element.userInput" (ngModelChange)="formValues[element.name] = element.userInput" (ngModelChange)="updateUserInput(element)" [disabled]="mode === 'approve'">
+                  <option *ngFor="let option of element.type.enumeration" [value]="option">{{ option }}</option>
+                </select>
+              </ng-container>
+
+              <!-- If not Enumeration -->
+              <ng-template #nonEnumInput>
+                <!-- Check if Date -->
+                <ng-container *ngIf="isDate(element); else checkDateTime">
+                  <input type="date" class="input-field" placeholder="Select date" [(ngModel)]="element.userInput" (ngModelChange)="formValues[element.name] = element.userInput" (ngModelChange)="updateUserInput(element)" [disabled]="mode === 'approve'" />
+                </ng-container>
+
+                <!-- Check if DateTime -->
+                <ng-template #checkDateTime>
+                  <ng-container *ngIf="isDateTime(element); else normalInput">
+                    <input type="datetime-local" class="input-field" placeholder="Select date and time" [(ngModel)]="element.userInput" (ngModelChange)="formValues[element.name] = element.userInput" (ngModelChange)="updateUserInput(element)" [disabled]="mode === 'approve'" />
+                  </ng-container>
+                </ng-template>
+
+                <!-- Normal Text Input -->
+                <ng-template #normalInput>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="text"
+                      class="input-field"
+                      placeholder="Enter value"
+                      [(ngModel)]="element.userInput"
+                      (ngModelChange)="formValues[element.name] = element.userInput"
+                      (ngModelChange)="updateUserInput(element)"
+                      [disabled]="mode === 'approve'"
+                    />
+                    <!-- Add Generate Button for UETR -->
+                    <button
+                      *ngIf="element.name === 'UETR'"
+                      class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-1 px-3 rounded shadow-md transition duration-200"
+                      (click)="generateUETRForElement(element)"
+                      
+                    >
+                      Generate
+                    </button>
+                  </div>
+                </ng-template>
+              </ng-template>
+            </ng-template>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isSimple(element) && element.showChildren">
+          <div class="element-children">
+            <ng-container *ngFor="let child of element.type.elements">
+              <ng-container [ngTemplateOutlet]="renderElement" [ngTemplateOutletContext]="{ element: child }"></ng-container>
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+    </ng-template>
+  </div>
+</div>

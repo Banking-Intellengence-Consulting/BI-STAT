@@ -1,0 +1,104 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-hidden">
+  <!-- Header -->
+  <div
+    class="bg-default flex flex-0 flex-col p-6 pb-22 dark:bg-transparent sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:pb-28 sm:pt-12"
+  >
+    <div class="min-w-0 flex-1">
+      <!-- Breadcrumbs -->
+      <div>
+        <div class="hidden flex-wrap items-center font-medium sm:flex">
+          <div>
+            <a class="whitespace-nowrap text-primary-500">ISO 20022 Message Creation</a>
+          </div>
+          <div class="ml-1 flex items-center whitespace-nowrap">
+            <mat-icon
+              class="text-secondary icon-size-5"
+              [svgIcon]="'heroicons_mini:chevron-right'"
+            ></mat-icon>
+            <a class="ml-1 text-primary-500">Create Message</a>
+          </div>
+          <div class="ml-1 flex items-center whitespace-nowrap">
+            <mat-icon
+              class="text-secondary icon-size-5"
+              [svgIcon]="'heroicons_mini:chevron-right'"
+            ></mat-icon>
+            <span class="text-secondary ml-1">Overview</span>
+          </div>
+        </div>
+        <div class="flex sm:hidden">
+          <a class="text-secondary -ml-1.5 inline-flex items-center font-medium" [routerLink]="'./..'">
+            <mat-icon class="text-secondary icon-size-5" [svgIcon]="'heroicons_solid:chevron-left'"></mat-icon>
+            <span class="ml-1">Back</span>
+          </a>
+        </div>
+      </div>
+      <!-- Title -->
+      <div class="mt-2">
+        <h2 class="truncate text-3xl font-extrabold leading-7 tracking-tight sm:leading-10 md:text-4xl">
+          ISO 20022 Message Creation
+        </h2>
+      </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="mt-6 flex shrink-0 items-center sm:ml-4 sm:mt-0 w-full sm:w-auto gap-4">
+      
+      <div class="search-box">
+        <mat-form-field appearance="fill">
+          <mat-label>Search by Name</mat-label>
+          <input
+            matInput
+            [(ngModel)]="searchValue"
+            (input)="applyFilter()"
+            placeholder="Search..."
+          />
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div
+    class="bg-card -mt-24 flex-auto overflow-y-auto rounded-t-2xl p-6 shadow sm:p-10"
+    cdkScrollable
+  >
+    <div class="container mt-4">
+      <div class="table-container">
+        <mat-table [dataSource]="dataSource" class="user-table">
+          <!-- Name Column -->
+          <ng-container matColumnDef="name">
+            <mat-header-cell *matHeaderCellDef> Name </mat-header-cell>
+            <mat-cell *matCellDef="let message">
+              <a (click)="goToMessage(message)" style="cursor: pointer; text-decoration: underline; color: blue;">
+                {{ message.name }}
+              </a>
+            </mat-cell>
+          </ng-container>
+
+          <!-- Identifier Column -->
+          <ng-container matColumnDef="identifier">
+            <mat-header-cell *matHeaderCellDef> Identifier </mat-header-cell>
+            <mat-cell *matCellDef="let message">
+              {{ message.identifier }}
+            </mat-cell>
+          </ng-container>
+
+          <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+          <mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="data-row"
+            (click)="onRowClick(row)"
+          ></mat-row>
+        </mat-table>
+
+        <mat-paginator
+          class="paginator"
+          [length]="messages.length"
+          [pageSize]="1000"
+          [pageSizeOptions]="[5, 10, 20]"
+          showFirstLastButtons
+        ></mat-paginator>
+      </div>
+    </div>
+  </div>
+</div>

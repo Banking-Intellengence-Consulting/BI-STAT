@@ -1,0 +1,46 @@
+<div
+    mat-dialog-title
+    class="bg-card flex flex-0 flex-col border-b p-6 dark:bg-transparent"
+>
+    <h2
+        class="truncate text-3xl font-extrabold leading-7 tracking-tight sm:leading-10 md:text-4xl"
+    >
+        {{ data.title }}
+    </h2>
+</div>
+
+<mat-dialog-content>
+    <!-- Icon -->
+    <div class="mb-6 flex justify-center" *ngIf="data.icon?.show">
+        <mat-icon
+            [svgIcon]="data.icon?.name"
+            [color]="data.icon?.color"
+            class="icon-size-10"
+        ></mat-icon>
+    </div>
+
+    <!-- Message/User Details -->
+    <div class="prose prose-sm" [innerHTML]="data.message"></div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <!-- Cancel Button -->
+    <button
+        *ngIf="data.actions?.cancel?.show"
+        mat-stroked-button
+        [color]="'basic'"
+        (click)="onCancel()"
+    >
+        {{ data.actions?.cancel?.label }}
+    </button>
+
+    <!-- Confirm Button -->
+    <button
+        *ngIf="data.actions?.confirm?.show"
+        mat-flat-button
+        [color]="data.actions?.confirm?.color"
+        (click)="onConfirm()"
+    >
+        {{ data.actions?.confirm?.label }}
+    </button>
+</mat-dialog-actions>

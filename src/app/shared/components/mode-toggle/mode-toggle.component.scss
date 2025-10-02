@@ -1,0 +1,10 @@
+.mode-toggle {
+  mat-button-toggle {
+    display: flex;
+    align-items: center;
+
+    mat-icon {
+      margin-right: 4px;
+    }
+  }
+}

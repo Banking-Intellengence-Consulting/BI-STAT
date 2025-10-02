@@ -1,0 +1,434 @@
+<ng-container *ngIf="!isLoading; else loadingSkeleton">
+    <mat-card class="enhanced-card">
+        <!-- <mat-card-header>
+      <mat-card-title>Message Header</mat-card-title>
+      <mat-card-subtitle>Enter the basic information for your SWIFT message</mat-card-subtitle>
+    </mat-card-header> -->
+
+        <form [formGroup]="headerForm" class="header-form">
+            <mat-tab-group animationDuration="1ms" class="enhanced-tab-group">
+                <!-- Basic Information Tab -->
+                <mat-tab label="Basic Information">
+                    <div class="tab-content">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>Category</mat-label>
+                                    <mat-select
+                                        formControlName="category"
+                                        (selectionChange)="onCategoryChange($event.value)"
+                                    >
+                                        <mat-option *ngFor="let category of categories" [value]="category.value">
+                                            <mat-icon class="option-icon">category</mat-icon>
+                                            {{ category.label }}
+                                        </mat-option>
+                                    </mat-select>
+                                    <mat-error *ngIf="headerForm.get('category')?.hasError('required')">
+                                        Category is required
+                                    </mat-error>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>Message Type</mat-label>
+                                    <mat-select formControlName="messageType">
+                                        <mat-option *ngFor="let type of filteredMessageTypes" [value]="type.value">
+                                            <mat-icon class="option-icon">message</mat-icon>
+                                            {{ type.label }}
+                                        </mat-option>
+                                    </mat-select>
+                                    <mat-error *ngIf="headerForm.get('messageType')?.hasError('required')">
+                                        Message type is required
+                                    </mat-error>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+
+                <!-- Sender & Receiver Tab -->
+                <mat-tab label="Sender & Receiver">
+                    <div class="tab-content">
+                        <!-- Sender Section -->
+                        <div class="form-section">
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>Sender BIC</mat-label>
+                                    <input
+                                        type="text"
+                                        matInput
+                                        formControlName="sender"
+                                        [matAutocomplete]="senderAuto"
+                                        (input)="onSenderSelect($event)"
+                                        (blur)="onSenderSelect($event)"
+                                    />
+                                    <mat-autocomplete
+                                        #senderAuto="matAutocomplete"
+                                        (optionSelected)="onSenderSelect($event)"
+                                    >
+                                        <mat-option *ngFor="let bic of bics" [value]="bic.bic">
+                                            <mat-icon class="option-icon">account_circle</mat-icon>
+                                            {{ bic.bic }} - {{ bic.institutionName }}
+                                        </mat-option>
+                                    </mat-autocomplete>
+                                    <mat-error *ngIf="headerForm.get('sender')?.hasError('required')">
+                                        Sender BIC is required
+                                    </mat-error>
+                                    <mat-error *ngIf="headerForm.get('sender')?.hasError('pattern')">
+                                        BIC must be 8 or 11 characters
+                                    </mat-error>
+                                </mat-form-field>
+                                <button (click)="openBicSearchModal(true)" class="search-button">
+                                    <mat-icon>search</mat-icon>
+                                </button>
+                            </div>
+
+                            <!-- Sender BIC Info Card -->
+                            <div *ngIf="selectedSenderBic" class="bic-info-card">
+                                <mat-card class="info-card">
+                                    <mat-card-header>
+                                        <mat-icon mat-card-avatar>account_balance</mat-icon>
+                                        <mat-card-title>{{ selectedSenderBic.bic }}</mat-card-title>
+                                        <mat-card-subtitle>Sender Information</mat-card-subtitle>
+                                    </mat-card-header>
+                                    <mat-card-content>
+                                        <div class="info-grid">
+                                            <div class="info-item">
+                                                <mat-icon>business</mat-icon>
+                                                <span class="label">Institution:</span>
+                                                <span class="value">{{
+                                                    selectedSenderBic.institutionName || 'N/A'
+                                                }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <mat-icon>location_city</mat-icon>
+                                                <span class="label">City:</span>
+                                                <span class="value">{{ selectedSenderBic.city || 'N/A' }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <mat-icon>public</mat-icon>
+                                                <span class="label">Country:</span>
+                                                <span class="value">{{ selectedSenderBic.country || 'N/A' }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <mat-icon>home</mat-icon>
+                                                <span class="label">Address:</span>
+                                                <span class="value">{{ selectedSenderBic.address || 'N/A' }}</span>
+                                            </div>
+                                        </div>
+                                    </mat-card-content>
+                                </mat-card>
+                            </div>
+                        </div>
+
+                        <!-- Receiver Section -->
+                        <div class="form-section">
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>Receiver BIC</mat-label>
+                                    <input
+                                        type="text"
+                                        matInput
+                                        formControlName="receiver"
+                                        [matAutocomplete]="receiverAuto"
+                                        (input)="onReceiverSelect($event)"
+                                        (blur)="onReceiverSelect($event)"
+                                    />
+                                    <mat-autocomplete
+                                        #receiverAuto="matAutocomplete"
+                                        (optionSelected)="onReceiverSelect($event)"
+                                    >
+                                        <mat-option *ngFor="let bic of bics" [value]="bic.bic">
+                                            <mat-icon class="option-icon">account_circle</mat-icon>
+                                            {{ bic.bic }} - {{ bic.institutionName }}
+                                        </mat-option>
+                                    </mat-autocomplete>
+                                    <mat-error *ngIf="headerForm.get('receiver')?.hasError('required')">
+                                        Receiver BIC is required
+                                    </mat-error>
+                                    <mat-error *ngIf="headerForm.get('receiver')?.hasError('pattern')">
+                                        BIC must be 8 or 11 characters
+                                    </mat-error>
+                                </mat-form-field>
+                                <button (click)="openBicSearchModal(false)" class="search-button">
+                                    <mat-icon>search</mat-icon>
+                                </button>
+                            </div>
+
+                            <!-- Receiver BIC Info Card -->
+                            <div *ngIf="selectedReceiverBic" class="bic-info-card">
+                                <mat-card class="info-card">
+                                    <mat-card-header>
+                                        <mat-icon mat-card-avatar>account_balance</mat-icon>
+                                        <mat-card-title>{{ selectedReceiverBic.bic }}</mat-card-title>
+                                        <mat-card-subtitle>Receiver Information</mat-card-subtitle>
+                                    </mat-card-header>
+                                    <mat-card-content>
+                                        <div class="info-grid">
+                                            <div class="info-item">
+                                                <mat-icon>business</mat-icon>
+                                                <span class="label">Institution:</span>
+                                                <span class="value">{{
+                                                    selectedReceiverBic.institutionName || 'N/A'
+                                                }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <mat-icon>location_city</mat-icon>
+                                                <span class="label">City:</span>
+                                                <span class="value">{{ selectedReceiverBic.city || 'N/A' }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <mat-icon>public</mat-icon>
+                                                <span class="label">Country:</span>
+                                                <span class="value">{{ selectedReceiverBic.country || 'N/A' }}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <mat-icon>home</mat-icon>
+                                                <span class="label">Address:</span>
+                                                <span class="value">{{ selectedReceiverBic.address || 'N/A' }}</span>
+                                            </div>
+                                        </div>
+                                    </mat-card-content>
+                                </mat-card>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+
+                <!-- Additional Options Tab -->
+                <mat-tab label="Additional Options">
+                    <div class="tab-content">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>Priority</mat-label>
+                                    <mat-select formControlName="priority">
+                                        <mat-option *ngFor="let priority of priorities" [value]="priority.value">
+                                            <mat-icon class="option-icon">priority_high</mat-icon>
+                                            {{ priority.label }}
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>UETR</mat-label>
+                                    <input matInput formControlName="uetr" />
+                                    <button mat-icon-button matSuffix (click)="generateUETR()" class="refresh-button">
+                                        <mat-icon>refresh</mat-icon>
+                                    </button>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>FIN Option</mat-label>
+                                    <mat-select formControlName="finOption">
+                                        <mat-option value="standard">
+                                            <mat-icon class="option-icon">settings</mat-icon>
+                                            Standard
+                                        </mat-option>
+                                        <mat-option value="urgent">
+                                            <mat-icon class="option-icon">warning</mat-icon>
+                                            Urgent
+                                        </mat-option>
+                                        <mat-option value="system">
+                                            <mat-icon class="option-icon">computer</mat-icon>
+                                            System
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>Delivery Option</mat-label>
+                                    <mat-select formControlName="deliveryOption">
+                                        <mat-option value="none">
+                                            <mat-icon class="option-icon">block</mat-icon>
+                                            None
+                                        </mat-option>
+                                        <mat-option value="acknowledgment">
+                                            <mat-icon class="option-icon">check_circle</mat-icon>
+                                            Acknowledgment
+                                        </mat-option>
+                                        <mat-option value="confirmation">
+                                            <mat-icon class="option-icon">verified</mat-icon>
+                                            Confirmation
+                                        </mat-option>
+                                    </mat-select>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>User PDE</mat-label>
+                                    <input matInput formControlName="userPde" />
+                                    <mat-icon matSuffix class="field-icon">person</mat-icon>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>MUR</mat-label>
+                                    <input matInput formControlName="mur" />
+                                    <mat-icon matSuffix class="field-icon">fingerprint</mat-icon>
+                                </mat-form-field>
+                            </div>
+
+                            <div class="form-field">
+                                <mat-form-field appearance="outline" class="enhanced-field">
+                                    <mat-label>SLA ID</mat-label>
+                                    <input matInput formControlName="slaId" />
+                                    <mat-icon matSuffix class="field-icon">timer</mat-icon>
+                                </mat-form-field>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+            </mat-tab-group>
+        </form>
+    </mat-card>
+</ng-container>
+
+<ng-template #loadingSkeleton>
+    <app-message-header-form-skeleton></app-message-header-form-skeleton>
+</ng-template>
+
+<style>
+    .enhanced-card {
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin: 24px;
+        background-color: #ffffff;
+    }
+
+    .header-form {
+        padding: 24px;
+    }
+
+    .enhanced-tab-group {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .tab-content {
+        padding: 24px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+    }
+
+    .form-field {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .enhanced-field {
+        width: 100%;
+    }
+
+    .option-icon {
+        margin-right: 8px;
+        color: #666;
+    }
+
+    .search-button {
+        align-self: flex-start;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+        transition: all 0.3s ease;
+        margin-top: 8px;
+    }
+
+    .search-button:hover {
+        color: #1976d2;
+        transform: scale(1.02);
+    }
+
+    .refresh-button {
+        color: #666;
+        transition: all 0.3s ease;
+    }
+
+    .refresh-button:hover {
+        color: #1976d2;
+        transform: scale(1.1);
+    }
+
+    .bic-info-card {
+        margin-top: 16px;
+        grid-column: 1 / -1;
+    }
+
+    .info-card {
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        background-color: #f8f9fa;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .info-item mat-icon {
+        color: #666;
+    }
+
+    .label {
+        font-weight: 500;
+        color: #666;
+        min-width: 80px;
+    }
+
+    .value {
+        color: #333;
+        word-break: break-word;
+    }
+
+    .field-icon {
+        color: #666;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .enhanced-card {
+            margin: 16px;
+        }
+
+        .header-form {
+            padding: 16px;
+        }
+
+        .tab-content {
+            padding: 16px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

@@ -1,0 +1,25 @@
+.search-box {
+  flex-grow: 1;
+  max-width: 800px;
+}
+
+
+
+.user-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.user-table .mat-header-cell,
+.user-table .mat-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.table-container {
+  margin-top: 16px;
+}
+
+mat-paginator {
+  margin-top: 16px;
+}

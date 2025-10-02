@@ -1,0 +1,43 @@
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+
+    &.status-draft {
+      background-color: rgba(0, 0, 0, 0.1);
+      color: rgba(0, 0, 0, 0.6);
+    }
+
+    &.status-validated {
+      background-color: #ff9800;
+      color: white;
+    }
+
+    &.status-ready {
+      background-color: #4caf50;
+      color: white;
+    }
+
+    &.status-sent {
+      background-color: #2196f3;
+      color: white;
+    }
+  }
+
+  .reference {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}

@@ -1,0 +1,352 @@
+<div class="flex min-w-0 flex-auto flex-col">
+  <p style="font-family: poppins, sans-serif; font-size: 12px">
+    Messages > Messages details
+  </p>
+  <br /><br />
+  <div style="display: flex; flex-direction: row; align-items: center">
+    <h3 style="font-family: poppins, sans-serif; font-weight: 700">
+      {{ messageDetails.messageCategoryName }}{{ messageDetails.messageType }}
+    </h3>
+    <div *ngIf="messageDetails.isInput">
+      <mat-icon
+        aria-hidden="false"
+        style="color: green"
+        fontIcon="arrow_forward"
+      ></mat-icon
+      >(Input)
+    </div>
+    <div *ngIf="messageDetails.isOutput">
+      <mat-icon
+        aria-hidden="false"
+        style="color: red"
+        fontIcon="arrow_backward"
+      ></mat-icon
+      >(Output)
+    </div>
+  </div>
+  <h6 style="font-weight: 300">Details</h6>
+  <div
+    style="
+      border: 1px solid rgb(173, 173, 173);
+      padding: 20px;
+      border-radius: 5px;
+    "
+  >
+    <div class="message-detail-header">
+      <div
+        style="
+          display: flex;
+          flex-direction: row;
+          gap: 30px;
+          align-items: center;
+          justify-content: space-between;
+        "
+      >
+        <div>
+          <p style="font-weight: 300">Sender</p>
+          <p style="font-weight: 500">
+            {{ messageDetails.sender }}
+          </p>
+        </div>
+        <div>
+          <mat-icon>arrow_forward_ios</mat-icon>
+        </div>
+        <div>
+          <div>
+            <p style="font-weight: 300">Receiver</p>
+            <p style="font-weight: 500">
+              {{ messageDetails.receiver }}
+            </p>
+          </div>
+        </div>
+        <div>
+          <div>
+            <p style="font-weight: 300">Status</p>
+            <p style="font-weight: 500">WAITING VERIFICATION</p>
+          </div>
+        </div>
+        <div>
+          <div>
+            <p style="font-weight: 300">Creation</p>
+            <p style="font-weight: 500">{{ getCreation() }}</p>
+          </div>
+        </div>
+      </div>
+      <hr />
+      <div
+        style="
+          display: flex;
+          flex-direction: row;
+          gap: 30px;
+          align-items: center;
+          justify-content: space-between;
+        "
+      >
+        <div>
+          <p style="font-weight: 200; font-size: 12px">URTR</p>
+          <p style="font-weight: 500; font-size: 14px">
+            {{ messageDetails.uetr || 'N/A' }}
+          </p>
+        </div>
+        <div>
+          <div>
+            <p style="font-weight: 200; font-size: 12px">Amount</p>
+            <p style="font-weight: 500; font-size: 14px">
+              {{ getAmount() }}
+            </p>
+          </div>
+        </div>
+        <div>
+          <div>
+            <p style="font-weight: 200; font-size: 12px">Currency</p>
+            <p style="font-weight: 500; font-size: 14px">
+              {{ getCurrency() }}
+            </p>
+          </div>
+        </div>
+        <div>
+          <div>
+            <p style="font-weight: 200; font-size: 12px">Reference</p>
+            <p style="font-weight: 500; font-size: 14px">{{ getReference() }}</p>
+          </div>
+        </div>
+      </div>
+      <hr />
+      <div
+        style="
+          display: flex;
+          flex-direction: row;
+          gap: 30px;
+          align-items: flex-start;
+          justify-content: space-between;
+          margin-top: 20px;
+        "
+      >
+        <div style="flex: 1;">
+          <p style="font-weight: 300; margin-bottom: 5px;">Ordering Customer</p>
+          <div style="background: #f5f5f5; padding: 10px; border-radius: 5px; white-space: pre-wrap; font-size: 12px;">
+            {{ getOrderingCustomer() }}
+          </div>
+        </div>
+        <div style="flex: 1;">
+          <p style="font-weight: 300; margin-bottom: 5px;">Beneficiary Customer</p>
+          <div style="background: #f5f5f5; padding: 10px; border-radius: 5px; white-space: pre-wrap; font-size: 12px;">
+            {{ getBeneficiaryCustomer() }}
+          </div>
+        </div>
+      </div>
+      <hr />
+      <mat-tab-group>
+        <mat-tab label="Tree view">
+          <!-- Message Overview -->
+          <div
+            style="
+              background-color: rgb(223, 223, 223);
+              padding: 10px;
+              margin: 20px;
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              cursor: pointer;
+            "
+            (click)="toggleSection('overview')"
+          >
+            <mat-icon [style.transform]="isExpanded('overview') ? 'rotate(90deg)' : 'rotate(0deg)'" style="transition: transform 0.3s;">
+              {{ isExpanded('overview') ? 'arrow_drop_down' : 'arrow_right' }}
+            </mat-icon>
+            <p style="font-weight: 600; font-size: 18px; margin-left: 10px;">Message Overview</p>
+          </div>
+          <div *ngIf="isExpanded('overview')" style="padding-left: 50px; margin: 10px 20px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <p><strong>Message Type:</strong> {{ messageDetails.messageType }}</p>
+                <p><strong>Category:</strong> {{ messageDetails.messageCategoryName }}</p>
+                <p><strong>Direction:</strong> {{ messageDetails.direction }}</p>
+                <p><strong>Sender:</strong> {{ messageDetails.sender }}</p>
+                <p><strong>Receiver:</strong> {{ messageDetails.receiver }}</p>
+              </div>
+              <div>
+                <p><strong>Amount:</strong> {{ getAmount() }}</p>
+                <p><strong>Currency:</strong> {{ getCurrency() }}</p>
+                <p><strong>Reference:</strong> {{ getReference() }}</p>
+                <p><strong>Creation Date:</strong> {{ getCreation() }}</p>
+                <p><strong>Value Date:</strong> {{ getValueDate() }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parties Information -->
+          <div
+            style="
+              background-color: rgb(223, 223, 223);
+              padding: 10px;
+              margin: 20px;
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              cursor: pointer;
+            "
+            (click)="toggleSection('parties')"
+          >
+            <mat-icon [style.transform]="isExpanded('parties') ? 'rotate(90deg)' : 'rotate(0deg)'" style="transition: transform 0.3s;">
+              {{ isExpanded('parties') ? 'arrow_drop_down' : 'arrow_right' }}
+            </mat-icon>
+            <p style="font-weight: 600; font-size: 18px; margin-left: 10px;">Parties Information</p>
+          </div>
+          <div *ngIf="isExpanded('parties')" style="padding-left: 50px; margin: 10px 20px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <h4>Ordering Customer</h4>
+                <div style="background: #f5f5f5; padding: 10px; border-radius: 5px; white-space: pre-wrap;">
+                  {{ formatFieldValue('50K', getOrderingCustomer()) }}
+                </div>
+              </div>
+              <div>
+                <h4>Beneficiary Customer</h4>
+                <div style="background: #f5f5f5; padding: 10px; border-radius: 5px; white-space: pre-wrap;">
+                  {{ formatFieldValue('59', getBeneficiaryCustomer()) }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transaction Details -->
+          <div
+            style="
+              background-color: rgb(223, 223, 223);
+              padding: 10px;
+              margin: 20px;
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              cursor: pointer;
+            "
+            (click)="toggleSection('transaction')"
+          >
+            <mat-icon [style.transform]="isExpanded('transaction') ? 'rotate(90deg)' : 'rotate(0deg)'" style="transition: transform 0.3s;">
+              {{ isExpanded('transaction') ? 'arrow_drop_down' : 'arrow_right' }}
+            </mat-icon>
+            <p style="font-weight: 600; font-size: 18px; margin-left: 10px;">Transaction Details</p>
+          </div>
+          <div *ngIf="isExpanded('transaction')" style="padding-left: 50px; margin: 10px 20px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+              <div *ngFor="let field of tagMap | keyvalue" style="border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+                <strong style="color: #1976d2;">{{ getFieldDescription(field.key) }}</strong>
+                <div style="margin-top: 5px; word-break: break-word; white-space: pre-wrap; font-size: 14px;">
+                  {{ formatFieldValue(field.key, field.value) }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SWIFT Message Structure -->
+          <div
+            style="
+              background-color: rgb(223, 223, 223);
+              padding: 10px;
+              margin: 20px;
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              cursor: pointer;
+            "
+            (click)="toggleSection('structure')"
+          >
+            <mat-icon [style.transform]="isExpanded('structure') ? 'rotate(90deg)' : 'rotate(0deg)'" style="transition: transform 0.3s;">
+              {{ isExpanded('structure') ? 'arrow_drop_down' : 'arrow_right' }}
+            </mat-icon>
+            <p style="font-weight: 600; font-size: 18px; margin-left: 10px;">SWIFT Message Structure</p>
+          </div>
+          <div *ngIf="isExpanded('structure')" style="padding-left: 50px; margin: 10px 20px;">
+            
+            <!-- Block 1 -->
+            <div style="margin-bottom: 20px;">
+              <h4 style="color: #1976d2;">Block 1 - Basic Header</h4>
+              <div style="background: #f9f9f9; padding: 10px; border-radius: 5px; margin-left: 20px;">
+                <p><strong>Application ID:</strong> {{ messageDetails.swiftMessage?.block1?.applicationId || 'N/A' }}</p>
+                <p><strong>Service ID:</strong> {{ messageDetails.swiftMessage?.block1?.serviceId || 'N/A' }}</p>
+                <p><strong>Logical Terminal:</strong> {{ messageDetails.swiftMessage?.block1?.logicalTerminal || 'N/A' }}</p>
+                <p><strong>Session Number:</strong> {{ messageDetails.swiftMessage?.block1?.sessionNumber || 'N/A' }}</p>
+                <p><strong>Sequence Number:</strong> {{ messageDetails.swiftMessage?.block1?.sequenceNumber || 'N/A' }}</p>
+              </div>
+            </div>
+
+            <!-- Block 2 -->
+            <div style="margin-bottom: 20px;">
+              <h4 style="color: #1976d2;">Block 2 - Application Header</h4>
+              <div style="background: #f9f9f9; padding: 10px; border-radius: 5px; margin-left: 20px;">
+                <p><strong>Message Type:</strong> {{ messageDetails.swiftMessage?.block2?.messageType || 'N/A' }}</p>
+                <p><strong>Sender BIC:</strong> {{ messageDetails.swiftMessage?.block2?.senderBIC?.bic11 || 'N/A' }}</p>
+                <p><strong>Message Priority:</strong> {{ messageDetails.swiftMessage?.block2?.messagePriority || 'N/A' }}</p>
+                <p><strong>Sender Input Time:</strong> {{ messageDetails.swiftMessage?.block2?.senderInputTime || 'N/A' }}</p>
+                <p><strong>Receiver Output Date:</strong> {{ messageDetails.swiftMessage?.block2?.receiverOutputDate || 'N/A' }}</p>
+              </div>
+            </div>
+
+            <!-- Block 3 -->
+            <div style="margin-bottom: 20px;">
+              <h4 style="color: #1976d2;">Block 3 - User Header</h4>
+              <div style="background: #f9f9f9; padding: 10px; border-radius: 5px; margin-left: 20px;">
+                <div *ngFor="let tag of messageDetails.swiftMessage?.block3?.tags || []">
+                  <p><strong>Tag {{ tag.name }}:</strong> {{ tag.value }}</p>
+                </div>
+                <p *ngIf="!messageDetails.swiftMessage?.block3?.tags?.length">No tags in Block 3</p>
+              </div>
+            </div>
+
+            <!-- Block 4 -->
+            <div style="margin-bottom: 20px;">
+              <h4 style="color: #1976d2;">Block 4 - Text Block</h4>
+              <div style="background: #f9f9f9; padding: 10px; border-radius: 5px; margin-left: 20px;">
+                <div *ngFor="let field of tagMap | keyvalue">
+                  <p><strong>{{ field.key }}:</strong> {{ field.value }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 5 -->
+            <div *ngIf="messageDetails.swiftMessage?.block5" style="margin-bottom: 20px;">
+              <h4 style="color: #1976d2;">Block 5 - Trailer</h4>
+              <div style="background: #f9f9f9; padding: 10px; border-radius: 5px; margin-left: 20px;">
+                <p>Trailer information available</p>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+        <mat-tab label="Text view">
+          <pre>{{ messageDetails.rawContent }} </pre>
+        </mat-tab>
+        <mat-tab label="Json View ">
+          <pre>
+          {{
+              messageDetails.swiftMessage | removeAttribute : "message" | json
+            }}</pre
+          >
+        </mat-tab>
+        <mat-tab label="XML View">
+          <pre>
+            {{
+              messageType == "MT"
+                ? messageDetails.xmlSwiftMessage
+                : messageDetails.rawContent
+            }}
+        </pre
+          >
+        </mat-tab>
+        <mat-tab label="Fields View">
+          <div style="padding: 20px;">
+            <h4>Message Fields</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-top: 15px;">
+              <div *ngFor="let field of tagMap | keyvalue" style="border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+                <strong style="color: #1976d2;">{{ field.key }}</strong>
+                <div style="margin-top: 5px; word-break: break-word; white-space: pre-wrap;">{{ field.value }}</div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  </div>
+</div>
+
+<mat-menu></mat-menu>

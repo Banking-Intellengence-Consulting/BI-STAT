@@ -1,0 +1,345 @@
+<div>
+    <div class="filter-section drop-shadow-3">
+      <div
+        style="max-height: 100px; display: flex; gap: 20px; align-items: center; justify-content: space-between;"
+      >
+      <div style="max-height: 100px; display: flex; gap: 20px; align-items: center;">
+        <mat-form-field
+          appearance="outline"
+          style="height: 60px"
+          (dateInput)="filterDashboard()"
+        >
+          <mat-label>Enter a date range</mat-label>
+          <mat-date-range-input [rangePicker]="picker">
+            <input
+              matStartDate
+              [formControl]="startDate"
+              placeholder="Start date"
+            />
+            <input matEndDate [formControl]="endDate" placeholder="End date" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="picker"
+          ></mat-datepicker-toggle>
+          <mat-date-range-picker #picker></mat-date-range-picker>
+        </mat-form-field>
+        <button
+          mat-flat-button
+          style="margin-right: 10px; height: 52px"
+          (click)="filterDashboard()"
+        >
+          <mat-icon>filter_alt</mat-icon> Filter
+        </button>
+      </div>
+      <div>
+          <button
+          mat-flat-button
+          (click)="printDashboard()"
+        >
+          <mat-icon>download</mat-icon> Export
+        </button>
+      </div>
+      </div>
+    </div>
+    <br />
+    <div id="dashboard">
+        <div class="flex" style="gap: 20px; justify-content: space-between;">
+          <div>
+          <h6 class="poppins-semibold" style="margin-top: 8px">Letter of credit (Input)</h6>
+          </div>
+      </div>
+      <br>
+        <div class="flex p-3" style="gap: 25px">
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[380px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Letter of Credit Count</h3>
+                    <mat-icon class="text-gray-400">description</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#152540] mb-2">
+                    {{ letterOfCreditCountInput.totalCount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="totalCountInputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[380px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Applicant Count</h3>
+                    <mat-icon class="text-gray-400">person</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#dc2626] mb-2">
+                    {{ letterOfCreditCountInput.letterOfCreditApplicant }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="applicantCountInputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[380px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Beneficiary Count</h3>
+                    <mat-icon class="text-gray-400">people</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#1f7a1f] mb-2">
+                    {{ letterOfCreditCountInput.beneficiaryCount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="beneficiaryCountInputChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div style="display: flex; flex-direction: row; gap: 20px; flex-wrap: wrap;">
+            <div class="card" style="height: 550px">
+              <highcharts-chart
+                [Highcharts]="Highcharts"
+                [options]="letterOfCreditByField44AInput"
+                style="width: 100%; height: 550px; display: block;"
+              ></highcharts-chart>
+            </div>
+            <div class="card" style="height: 550px">
+              <highcharts-chart
+                [Highcharts]="Highcharts"
+                [options]="letterOfCreditByField44EInput"
+                style="width: 100%; height: 550px; display: block;"
+              ></highcharts-chart>
+            </div>
+            <div class="card" style="height: 550px">
+                <highcharts-chart
+                  [Highcharts]="Highcharts"
+                  [options]="letterOfCreditByField44FInput"
+                  style="width: 100%; height: 550px; display: block;"
+                ></highcharts-chart>
+              </div>
+          </div>
+          <br>
+          <div class="page-break"></div>
+            <div class="mat-elevation-z2" style="flex: 1">
+              <p class="poppins-semibold" style="margin-top: 8px; margin-left: 10px;">Input Transactions</p>
+              <div class="p-4">
+                <mat-form-field class="w-full">
+                  <mat-label>Search</mat-label>
+                  <input matInput (keyup)="applyFilterInput($event)" placeholder="Search in table" #inputFilter>
+                </mat-form-field>
+              </div>
+              <table
+                mat-table
+                class="full-width-table"
+                [dataSource]="inputdataSource"
+                matSort
+                aria-label="Elements"
+              >
+                <ng-container matColumnDef="beneficiaryCustomer">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Beneficiary Customer
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.beneficiaryCustomer }}</td>
+                </ng-container>
+      
+                <ng-container matColumnDef="applicant">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Applicant
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.applicant }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="amount">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+                    <td mat-cell *matCellDef="let row">{{ row.amount }}</td>
+                  </ng-container>
+        
+                  <ng-container matColumnDef="count">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Transaction count</th>
+                    <td mat-cell *matCellDef="let row">{{ row.count }}</td>
+                  </ng-container>
+      
+                <ng-container matColumnDef="currency">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Currency
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.currency }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="field44A">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        Place of Taking in Charge/Dispatch
+                    </th>
+                    <td mat-cell *matCellDef="let row">{{ row.field44A }}</td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="field44E">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        Port of Loading/Airport of Departure
+                    </th>
+                    <td mat-cell *matCellDef="let row">{{ row.field44E }}</td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="field44F">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        Port of Discharge/Airport of Destination
+                    </th>
+                    <td mat-cell *matCellDef="let row">{{ row.field44F }}</td>
+                  </ng-container>
+      
+                
+      
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                </table>
+                <mat-paginator #inputPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+              </div>
+              <div class="page-break"></div>
+
+<br><br><br>
+              <div class="flex" style="gap: 20px; justify-content: space-between;">
+                <div>
+                <h6 class="poppins-semibold" style="margin-top: 8px">Letter of credit (Output)</h6>
+                </div>
+            </div>
+            <br>
+              <div class="flex p-3" style="gap: 25px">
+                  <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[380px]">
+                      <div class="flex justify-between items-center mb-2">
+                          <h3 class="text-sm font-medium text-[#152540]">Letter of Credit Count</h3>
+                          <mat-icon class="text-gray-400">description</mat-icon>
+                      </div>
+                      <h2 class="text-2xl font-extrabold text-[#152540] mb-2">
+                          {{ letterOfCreditCountOutput.totalCount }}
+                      </h2>
+                      <div class="relative h-20">
+                          <canvas id="totalCountOutputChart"></canvas>
+                      </div>
+                  </div>
+
+                  <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[380px]">
+                      <div class="flex justify-between items-center mb-2">
+                          <h3 class="text-sm font-medium text-[#152540]">Applicant Count</h3>
+                          <mat-icon class="text-gray-400">person</mat-icon>
+                      </div>
+                      <h2 class="text-2xl font-extrabold text-[#dc2626] mb-2">
+                          {{ letterOfCreditCountOutput.letterOfCreditApplicant }}
+                      </h2>
+                      <div class="relative h-20">
+                          <canvas id="applicantCountOutputChart"></canvas>
+                      </div>
+                  </div>
+
+                  <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[380px]">
+                      <div class="flex justify-between items-center mb-2">
+                          <h3 class="text-sm font-medium text-[#152540]">Beneficiary Count</h3>
+                          <mat-icon class="text-gray-400">people</mat-icon>
+                      </div>
+                      <h2 class="text-2xl font-extrabold text-[#1f7a1f] mb-2">
+                          {{ letterOfCreditCountOutput.beneficiaryCount }}
+                      </h2>
+                      <div class="relative h-20">
+                          <canvas id="beneficiaryCountOutputChart"></canvas>
+                      </div>
+                  </div>
+              </div>
+              <br>
+              <div style="display: flex; flex-direction: row; gap: 20px; flex-wrap: wrap;">
+                  <div class="card" style="height: 550px">
+                    <highcharts-chart
+                      [Highcharts]="Highcharts"
+                      [options]="letterOfCreditByField44AOutput"
+                      style="width: 100%; height: 550px; display: block;"
+                    ></highcharts-chart>
+                  </div>
+                  <div class="card" style="height: 550px">
+                    <highcharts-chart
+                      [Highcharts]="Highcharts"
+                      [options]="letterOfCreditByField44EOutput"
+                      style="width: 100%; height: 550px; display: block;"
+                    ></highcharts-chart>
+                  </div>
+                  <div class="card" style="height: 550px">
+                      <highcharts-chart
+                        [Highcharts]="Highcharts"
+                        [options]="letterOfCreditByField44FOutput"
+                        style="width: 100%; height: 550px; display: block;"
+                      ></highcharts-chart>
+                    </div>
+                </div>
+                <br>
+                <div class="page-break"></div>
+                  <div class="mat-elevation-z2" style="flex: 1">
+                    <p class="poppins-semibold" style="margin-top: 8px; margin-left: 10px;">Output Transactions</p>
+                    <div class="p-4">
+                      <mat-form-field class="w-full">
+                        <mat-label>Search</mat-label>
+                        <input matInput (keyup)="applyFilterOutput($event)" placeholder="Search in table" #outputFilter>
+                      </mat-form-field>
+                    </div>
+                    <table
+                      mat-table
+                      class="full-width-table"
+                      [dataSource]="outputDataSource"
+                      matSort
+                      aria-label="Elements"
+                    >
+                      <ng-container matColumnDef="beneficiaryCustomer">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                          Beneficiary Customer
+                        </th>
+                        <td mat-cell *matCellDef="let row">{{ row.beneficiaryCustomer }}</td>
+                      </ng-container>
+            
+                      <ng-container matColumnDef="applicant">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                          Applicant
+                        </th>
+                        <td mat-cell *matCellDef="let row">{{ row.applicant }}</td>
+                      </ng-container>
+      
+                      <ng-container matColumnDef="amount">
+                          <th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+                          <td mat-cell *matCellDef="let row">{{ row.amount }}</td>
+                        </ng-container>
+              
+                        <ng-container matColumnDef="count">
+                          <th mat-header-cell *matHeaderCellDef mat-sort-header>Transaction count</th>
+                          <td mat-cell *matCellDef="let row">{{ row.count }}</td>
+                        </ng-container>
+            
+                      <ng-container matColumnDef="currency">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                          Currency
+                        </th>
+                        <td mat-cell *matCellDef="let row">{{ row.currency }}</td>
+                      </ng-container>
+      
+                      <ng-container matColumnDef="field44A">
+                          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                              Place of Taking in Charge/Dispatch
+                          </th>
+                          <td mat-cell *matCellDef="let row">{{ row.field44A }}</td>
+                        </ng-container>
+      
+                        <ng-container matColumnDef="field44E">
+                          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                              Port of Loading/Airport of Departure
+                          </th>
+                          <td mat-cell *matCellDef="let row">{{ row.field44E }}</td>
+                        </ng-container>
+      
+                        <ng-container matColumnDef="field44F">
+                          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                              Port of Discharge/Airport of Destination
+                          </th>
+                          <td mat-cell *matCellDef="let row">{{ row.field44F }}</td>
+                        </ng-container>
+            
+                      
+            
+                      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                      </table>
+                      <mat-paginator #outputPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+                    </div>
+                    <div class="page-break"></div>
+      
+    </div>
+</div>

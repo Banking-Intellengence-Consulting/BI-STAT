@@ -1,0 +1,73 @@
+.notifications-container {
+  padding: 20px;
+  width: 450px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow-y: auto; 
+  height: 350px; 
+}
+
+.activity-timeline {
+  position: relative;
+  
+}
+
+.activity-item {
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.activity-item:hover {
+  background-color: #f8f9fa;
+  transform: translateX(5px);
+}
+
+.activity-icon {
+  width: 30px; 
+  height: 30px; 
+  border-radius: 50%; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+ 
+}
+
+.activity-date {
+  font-size: 0.75rem; 
+  color: #6c757d;
+}
+
+.view-all-link {
+  font-size: 0.75rem; 
+  color: #007bff;
+  text-decoration: none;
+}
+
+.view-all-link:hover {
+  text-decoration: underline;
+}
+
+.notification-message {
+  font-size: 15px; 
+}
+
+.bg-info-soft {
+  background-color: #cff4fc;
+}
+
+.bg-warning-soft {
+  background-color: #fff3cd;
+}
+
+.fas.fa-bell {
+  font-size: 18px; 
+  color: #ff9800; 
+}

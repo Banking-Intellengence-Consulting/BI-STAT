@@ -1,0 +1,28 @@
+<div class="activation-container">
+    <div class="activation-card">
+      <div class="card-header">
+        <h2>Activate Your License</h2>
+        <p class="subtitle">Enter your activation key below</p>
+      </div>
+      
+      <div class="card-body">
+        <div class="input-wrapper">
+          <input 
+            type="text" 
+            [(ngModel)]="activationKey" 
+            placeholder="XXXX-XXXX-XXXX-XXXX" 
+            class="activation-input"
+          />
+        </div>
+        
+        <button class="activation-button" (click)="activateAccount()">
+          Activate Now
+        </button>
+        
+        <div class="message-container">
+          <p *ngIf="errorMessage" class="message error-message">{{ errorMessage }}</p>
+          <p *ngIf="successMessage" class="message success-message">{{ successMessage }}</p>
+        </div>
+      </div>
+    </div>
+  </div>

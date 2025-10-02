@@ -1,0 +1,17 @@
+<div class="message-header" *ngIf="message">
+  <h1 class="title">
+    {{
+      message.header.messageType
+        ? message.header.messageType + ' Message'
+        : 'New SWIFT Message'
+    }}
+  </h1>
+
+  <div class="status-badge" [ngClass]="getStatusClass()">
+    {{ message.status.charAt(0).toUpperCase() + message.status.slice(1) }}
+  </div>
+
+  <span class="reference" *ngIf="message.header.uetr">
+    UETR: {{ message.header.uetr }}
+  </span>
+</div>

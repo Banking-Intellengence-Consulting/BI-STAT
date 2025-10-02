@@ -1,0 +1,115 @@
+<mat-card class="permissions-card">
+  <mat-card-title class="title">🔒 Role & Permission Management</mat-card-title>
+  <mat-card-content>
+    <div>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Select Role</mat-label>
+        <mat-select
+          [(value)]="selectedRole"
+          (selectionChange)="onRoleChange($event.value)"
+        >
+          <mat-option
+            *ngFor="let role of roles"
+            [value]="role"
+            [disabled]="
+              ['Common', 'Security Officer 1', 'Security Officer 2'].includes(
+                role
+              )
+            "
+          >
+            {{ role }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <!-- Permissions Assigned to Current User -->
+    <div class="scrollable-section">
+      <h3>✅ Permissions Assigned to Current User</h3>
+      <div *ngIf="userPermissions.length === 0; else currentPermissionsList">
+        <p>No permissions yet.</p>
+    </div>
+      <div class="permissions-container scrollable" #currentPermissionsList>
+        <div *ngFor="let permission of userPermissions" class="permission-item">
+          <mat-checkbox
+            [checked]="true"
+            (change)="onPermissionToggle(permission, $event.checked)"
+          >
+            {{ permission }}
+          </mat-checkbox>
+        </div>
+      </div>
+    </div>
+    <br />
+    <!-- Pending Permissions Section -->
+    <div class="scrollable-section">
+      <h3>⏳ Pending Permissions</h3>
+      <div *ngIf="pendingPermissions.length === 0; else pendingPermissionsList">
+        <p>No Pending permissions yet.</p>
+    </div>
+      <div class="permissions-container" #pendingPermissionsList>
+        <div
+          *ngFor="let permission of pendingPermissions"
+          class="permission-item"
+        >
+          <mat-checkbox [checked]="true" disabled>
+            <mat-icon>hourglass_empty</mat-icon>
+            {{ permission.permission }}
+            <span>WAITING FOR {{ permission.action }}</span>
+          </mat-checkbox>
+        </div>
+      </div>
+    </div>
+
+    <br />
+    <!-- Assign Permissions Section -->
+    <div class="scrollable-section">
+      <h3>🔄 Assign Permissions</h3>
+      <div
+        *ngIf="availablePermissions.length > 0"
+        class="permissions-container"
+      >
+        <div
+          *ngFor="let permission of availablePermissions"
+          class="permission-item"
+        >
+          <mat-checkbox [(ngModel)]="permission.selected">
+            {{ permission.name }}
+          </mat-checkbox>
+        </div>
+      </div>
+      <div *ngIf="availablePermissions.length === 0">
+        <p>No permissions available for the selected role.</p>
+      </div>
+
+      <div>
+        <label>Select Type:</label>
+        <mat-radio-group [(ngModel)]="selectedType" (change)="filterCategories()">
+          <mat-radio-button value="MT">MT</mat-radio-button>
+          <mat-radio-button value="MX">MX</mat-radio-button>
+        </mat-radio-group>
+      </div>
+
+      <div>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Select Category</mat-label>
+          <mat-select [(value)]="selectedCategory">
+              <mat-option *ngFor="let category of filteredCategories" [value]="category">
+                  {{ category }}
+              </mat-option>
+          </mat-select>
+      </mat-form-field>
+      </div>
+      <button mat-raised-button color="primary" (click)="addPermission()">
+        + Add Permission
+      </button>
+    </div>
+  </mat-card-content>
+
+  <mat-card-actions>
+    <button mat-raised-button color="primary" (click)="saveChanges()">
+      Save
+    </button>
+    <button mat-button color="warn" (click)="close()">Cancel</button>
+  </mat-card-actions>
+</mat-card>

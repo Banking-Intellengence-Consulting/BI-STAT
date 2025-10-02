@@ -1,0 +1,438 @@
+<div class="flex min-w-0 flex-auto flex-col">
+<!-- FILTER SECTION -->
+<!-- FILTER SECTION WITH EXPORT BUTTON -->
+<div class="filter-section w-full flex flex-wrap justify-between items-center gap-4 px-4 py-4 bg-white rounded-lg shadow-sm mb-6">
+
+  <!-- Message Filter Component -->
+
+    <div class="flex flex-wrap items-center gap-4 w-full">
+      <div class="w-full">
+        <message-filter (onFilter)="filterMessages($event)"></message-filter>
+      </div>
+    </div>
+  
+
+  <!-- Export Button -->
+  <div class="ml-auto">
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="printDashboard()"
+      class="flex items-center gap-2"
+    >
+      <mat-icon>download</mat-icon>
+      Export
+    </button>
+  </div>
+
+</div>
+
+  <br />
+  <div id="dashboard">
+  <div class="flex w-full items-center justify-between flex p-4">
+    <div>
+        <h2 class="text-5xl font-semibold leading-8 tracking-tight">
+          Swift Trafic Stats
+        </h2>
+        <div class="text-secondary font-medium tracking-tight">
+          SWIFT traffic statistics overview and analysis.
+        </div>
+    </div>
+    </div>
+  
+  <div id="kpiSection" class="grid grid-cols-1 lg:grid-cols-5 gap-2 w-full flex-auto p-3">
+    <!-- Left Side: Message KPI Cards -->
+    <div class="lg:col-span-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
+      <!-- CARD 1 -->
+      <div class="bg-white rounded-2xl shadow-md p-2">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-medium text-[#152540]">Total Messages</h3>
+          <mat-icon class="text-gray-400">sync_alt</mat-icon>
+        </div>
+        <h2 class="text-3xl font-extrabold text-[#152540] mb-2">
+          {{ messageCount?.totalMessageCount | number }}
+        </h2>
+        <div class="relative h-20"><canvas id="totalMessagesChart"></canvas></div>
+      </div>
+  
+      <!-- CARD 2 -->
+      <div class="bg-white rounded-2xl shadow-md p-2">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-medium text-[#152540]">Input Messages</h3>
+          <mat-icon class="text-gray-400">arrow_forward</mat-icon>
+        </div>
+        <h2 class="text-3xl font-extrabold text-green-700 mb-2">
+          {{ messageCount?.inputMessageCount | number }}
+        </h2>
+        <div class="relative h-20"><canvas id="inputMessagesChart"></canvas></div>
+      </div>
+  
+      <!-- CARD 3 -->
+      <div class="bg-white rounded-2xl shadow-md p-2">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-medium text-[#152540]">Output Messages</h3>
+          <mat-icon class="text-gray-400">arrow_backward</mat-icon>
+        </div>
+        <h2 class="text-3xl font-extrabold text-red-700 mb-2">
+          {{ messageCount?.outputMessageCount | number }}
+        </h2>
+        <div class="relative h-20"><canvas id="outputMessagesChart"></canvas></div>
+      </div>
+  
+      <!-- CARD 4 -->
+      <div class="bg-white rounded-2xl shadow-md p-2">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-medium text-[#152540]">Total Financial Messages</h3>
+          <mat-icon class="text-gray-400">account_balance</mat-icon>
+        </div>
+        <h2 class="text-3xl font-extrabold text-blue-700 mb-2">
+          {{ messageFinancial?.totalMessageCount ?? 0  }}
+        </h2>
+        <div class="relative h-20"><canvas id="FinancialMessagesChart"></canvas></div>
+      </div>
+  
+      <!-- CARD 5 -->
+      <div class="bg-white rounded-2xl shadow-md p-2">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-medium text-[#152540]">International Financial Msg</h3>
+          <mat-icon class="text-gray-400">language</mat-icon>
+        </div>
+        <h2 class="text-3xl font-extrabold text-indigo-700 mb-2">
+          {{ messageInternationalFinancial?.totalMessageCount ?? 0  }}
+        </h2>
+        <div class="relative h-20"><canvas id="InternationalFinancialMessagesChart"></canvas></div>
+      </div>
+  
+      <!-- CARD 6 -->
+      <div class="bg-white rounded-2xl shadow-md p-2">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-medium text-[#152540]">Domestic Financial Msg</h3>
+          <mat-icon class="text-gray-400">home</mat-icon>
+        </div>
+        <h2 class="text-3xl font-extrabold text-amber-700 mb-2">
+          {{ messageDomesticFinancial?.totalMessageCount ?? 0  }}
+        </h2>
+        <div class="relative h-20"><canvas id="DomesticsFinancialMessagesChart"></canvas></div>
+      </div>
+    </div>
+  
+    <div class="bg-white rounded-2xl shadow-md p-2 flex flex-col justify-between">
+      <h2 class="text-xl font-bold mb-4 text-[#152540]">📈 Average rise in SWIFT Transaction volume</h2>
+  
+      <div class="divide-y divide-gray-200 space-y-4">
+     
+      
+  
+  
+        <div *ngFor="let rate of businessGrowthRates"  class="flex items-center justify-between pt-4">
+          <div class="flex items-center gap-2">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d0c5b4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 16 8 12 12 16 20 8" />
+              <polyline points="20 12 20 8 16 8" />
+            </svg>
+            <div>
+              <p class="text-sm text-gray-500">{{ rate.month }}</p>
+              <p class="text-2xl font-bold text-[#152540]">{{ rate.growth ?? 0.0 }}</p>
+            </div>
+          </div>
+          <p class="text-sm text-gray-500">Growth</p>
+        </div>
+      </div>
+    </div>
+  
+  </div>
+
+  <br />
+  <div id="mapSection" style="display: flex; flex-direction: row; gap: 20px">
+    <div class="card" style="height: 500px">
+      <highcharts-chart
+        id="container"
+        [Highcharts]="HighchartsMap"
+        [constructorType]="chartConstructor"
+        [options]="mapChartOptions"
+        style="width: 100%; height: 500px; display: block"
+      >
+      </highcharts-chart>
+    </div>
+  </div>
+  <br />
+  <div id="amountsSection" style="display: flex; flex-direction: row; gap: 20px">
+    <div class="card" style="height: 400px">
+      <highcharts-chart
+        [Highcharts]="Highcharts"
+        [options]="amountsPerCurrency"
+        style="width: 100%; height: 360px; display: block"
+      ></highcharts-chart>
+    </div>
+    <div class="card" style="height: 400px">
+      <highcharts-chart
+        [Highcharts]="Highcharts"
+        [options]="amountsPerCountry"
+        style="width: 100%; height: 360px; display: block"
+      ></highcharts-chart>
+    </div>
+  </div>
+  <br />
+  <br />
+  <div>
+   
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <!-- Top 20 Clients Section -->
+      <div id="topClientsSection" class="bg-white rounded-2xl shadow-md p-6 mb-10">
+        <h2 class="text-xl sm:text-2xl font-semibold mb-6 text-center text-[#152540]">Top 20 Clients – Message Volume, Transaction Value</h2>
+      
+        <!-- Table Section -->
+        <div class="overflow-x-auto">
+          <table mat-table [dataSource]="topClientsDataSource" matSort class="w-full mat-elevation-z2" multiTemplateDataRows>
+            
+            <!-- Client Name -->
+            <ng-container matColumnDef="clientName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Name Of Client</th>
+              <td mat-cell *matCellDef="let client" class="text-left">{{ client.clientName }}</td>
+            </ng-container>
+            <!-- Message Count -->
+            <ng-container matColumnDef="messageCount">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Transaction</th>
+              <td mat-cell *matCellDef="let client" class="text-left">{{ client.messageCount }}</td>
+            </ng-container>
+      
+            <!-- Message Type -->
+            <ng-container matColumnDef="messageType">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Message Type</th>
+              <td mat-cell *matCellDef="let client" class="text-left">{{ client.messageType }}</td>
+            </ng-container>
+      
+            <!-- Currency -->
+            <ng-container matColumnDef="currency">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Currency</th>
+              <td mat-cell *matCellDef="let client" class="text-left">{{ client.currency }}</td>
+            </ng-container>
+      
+            <!-- Total Amount -->
+            <ng-container matColumnDef="totalAmount">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Amount</th>
+              <td mat-cell *matCellDef="let client" class="text-left">
+                {{ client.totalAmount | number:'1.0-2' }}
+              </td>
+            </ng-container>
+      
+            <!-- Expanded Content Column -->
+            <ng-container matColumnDef="expandedDetail">
+              <td mat-cell *matCellDef="let client" [attr.colspan]="topClientsColumns.length" class="expanded-detail">
+                <div class="expanded-element-detail" [@detailExpand]="client == expandedElement ? 'expanded' : 'collapsed'">
+               
+                </div>
+              </td>
+            </ng-container>
+      
+            <!-- Header and Row Declarations -->
+            <tr mat-header-row *matHeaderRowDef="topClientsColumns"></tr>
+            <tr mat-row *matRowDef="let client; columns: topClientsColumns;"
+                class="cursor-pointer hover:bg-gray-50"
+                [class.expanded-row]="expandedElement === client"
+                (click)="toggleRow(client)">
+            </tr>
+            <tr mat-row *matRowDef="let client; columns: ['expandedDetail']"
+                class="detail-row"
+                [@detailExpand]="client == expandedElement ? 'expanded' : 'collapsed'">
+            </tr>
+          </table>
+      
+          <!-- Paginator -->
+          <mat-paginator
+  #topClientsPaginator
+  [pageSizeOptions]="[5, 10, 20]"
+  showFirstLastButtons>
+</mat-paginator>
+        </div>
+      
+        <!-- Chart Section -->
+        <div class="relative h-[400px] sm:h-[550px]">
+          <canvas id="topClientsChart"></canvas>
+        </div>
+      </div>
+      
+      <div id="topCounterpartiesSection" class="bg-white rounded-2xl shadow-md p-6 mb-10">
+        <h2 class="text-xl sm:text-2xl font-semibold text-center text-[#152540] mb-6">
+          Top 20 Financial Counterparties – Aggregated Transaction Value by SWIFT Message Type
+        </h2>
+      
+        <!-- Table Section -->
+        <div class="overflow-x-auto">
+          <table mat-table [dataSource]="counterpartiesDataSource" matSort class="w-full mat-elevation-z2 text-sm">
+      
+            <!-- Counterparty Name -->
+            <ng-container matColumnDef="counterparty">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left px-4 py-2">Counterparty</th>
+              <td mat-cell *matCellDef="let cp" class="text-left px-4 py-2">{{ cp.counterparty }}</td>
+            </ng-container>
+      
+            <!-- Amount -->
+            <ng-container matColumnDef="totalAmount">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left px-4 py-2">Amount</th>
+              <td mat-cell *matCellDef="let cp" class="text-left px-4 py-2">{{ cp.totalAmount | number:'1.0-2' }}</td>
+            </ng-container>
+      
+            <!-- Currency -->
+            <ng-container matColumnDef="currency">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left px-4 py-2">Currency</th>
+              <td mat-cell *matCellDef="let cp" class="text-left px-4 py-2">{{ cp.currency }}</td>
+            </ng-container>
+      
+            <!-- SWIFT Type -->
+            <ng-container matColumnDef="messageType">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left px-4 py-2">Message Type</th>
+              <td mat-cell *matCellDef="let cp" class="text-left px-4 py-2">{{ cp.messageType }}</td>
+            </ng-container>
+      
+            <!-- Row Rendering -->
+            <tr mat-header-row *matHeaderRowDef="counterpartiesColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: counterpartiesColumns;"></tr>
+          </table>
+      
+          <!-- Paginator -->
+          <mat-paginator
+          #counterpartiesPaginator
+          [pageSizeOptions]="[5, 10, 20]"
+          showFirstLastButtons>
+        </mat-paginator>
+        </div>
+      
+        <!-- Chart Section -->
+        <div class="mt-8">
+          <div class="bg-gray-50 rounded-xl p-4 shadow-inner max-w-4xl mx-auto">
+            <h3 class="text-md font-medium text-[#152540] text-center mb-2">Transfers per Counterparty</h3>
+            <div class="relative h-[400px] sm:h-[450px] max-w-3xl mx-auto mt-6">
+              <canvas id="topCounterpartiesChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="topCurrenciesSection" class="bg-white rounded-2xl shadow-md p-6 mb-10">
+        <h2 class="text-xl sm:text-2xl font-semibold mb-6 text-center text-[#152540]">Top 20 Currencies</h2>
+      
+        <!-- Table -->
+        <div class="overflow-x-auto mb-6">
+          <table mat-table [dataSource]="topcurrenciesDataSource" matSort class="w-full mat-elevation-z2 text-sm">
+            <ng-container matColumnDef="currency">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left px-4 py-2">Currency</th>
+              <td mat-cell *matCellDef="let cp" class="text-left px-4 py-2">{{ cp.currency }}</td>
+            </ng-container>
+      
+            <ng-container matColumnDef="totalVolume">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left px-4 py-2">Total Amount</th>
+              <td mat-cell *matCellDef="let cp" class="text-left px-4 py-2">{{ cp.totalVolume | number: '1.0-2' }}</td>
+            </ng-container>
+      
+            <tr mat-header-row *matHeaderRowDef="topcurrenciesColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: topcurrenciesColumns;"></tr>
+          </table>
+      
+          <mat-paginator #currenciesPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+        </div>
+      
+        <div class="mt-8">
+          <div class="bg-gray-50 rounded-xl p-4 shadow-inner max-w-4xl mx-auto">
+            <h3 class="text-md font-medium text-[#152540] text-center mb-2">Top Currencies</h3>
+            <div class="relative h-[400px] sm:h-[450px] max-w-3xl mx-auto mt-6">
+        <canvas id="topCurrenciesChart" ></canvas>
+        </div>
+        </div>
+      </div>
+      
+      </div>
+    
+        <!-- Bought / Sold Totals -->
+        <div id="boughtSoldSection" class="bg-white rounded-2xl shadow-md p-6 mb-10">
+          <h2 class="text-xl sm:text-2xl font-semibold mb-6 text-center text-[#152540]">Bought/Sold per Currency</h2>
+        
+          <div class="overflow-x-auto mb-6">
+            <table mat-table [dataSource]="topForeignexchangeDataSource" matSort class="w-full mat-elevation-z2 text-sm">
+        
+              <!-- Define all columns -->
+              <ng-container matColumnDef="messageType">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Message Type</th>
+                <td mat-cell *matCellDef="let element" class="text-left">{{ element.messageType }}</td>
+              </ng-container>
+        
+              <ng-container matColumnDef="currency">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Currency</th>
+                <td mat-cell *matCellDef="let element" class="text-left">{{ element.currency }}</td>
+              </ng-container>
+        
+              <ng-container matColumnDef="currentBought">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Bought Volume</th>
+                <td mat-cell *matCellDef="let element" class="text-left">{{ element.currentBought | number: '1.0-0' }}</td>
+              </ng-container>
+        
+              <ng-container matColumnDef="currentSold">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Sold Volume</th>
+                <td mat-cell *matCellDef="let element" class="text-left">{{ element.currentSold | number: '1.0-0' }}</td>
+              </ng-container>
+        
+              <ng-container matColumnDef="percentage">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Growth %</th>
+                <td mat-cell *matCellDef="let element" class="text-left">
+                  <span [ngClass]="{
+                    'text-green-600': element.bought > element.sold,
+                    'text-red-600': element.bought < element.sold
+                  }">
+                    {{ calculateGrowthPercentage(element.bought, element.sold) }}%
+                  </span>
+                </td>
+              </ng-container>
+        
+              <tr mat-header-row *matHeaderRowDef="topForeignexchangeColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: topForeignexchangeColumns;"></tr>
+            </table>
+        
+            <mat-paginator #fxPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+          </div>
+        
+          <canvas id="boughtSoldChart" height="350"></canvas>
+        </div>
+        
+        <div id="correspondentsSection" class="bg-white rounded-2xl shadow-md p-6 mb-10">
+          <h2 class="text-xl font-bold text-[#152540] mb-4 text-center">2. Balance of Correspondents Real Time C/D</h2>
+        
+          <div class="overflow-x-auto mb-6">
+            <table mat-table [dataSource]="correspondentsDataSource" matSort class="w-full mat-elevation-z2 text-sm">
+              <ng-container matColumnDef="bank">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Bank</th>
+                <td mat-cell *matCellDef="let row" class="text-left">{{ row.bank }}</td>
+              </ng-container>
+        
+              <ng-container matColumnDef="currency">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Currency</th>
+                <td mat-cell *matCellDef="let row" class="text-left">{{ row.currency }}</td>
+              </ng-container>
+        
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-left">Amount</th>
+                <td mat-cell *matCellDef="let row" class="text-left">{{ row.amount | number: '1.0-0' }}</td>
+              </ng-container>
+        
+              <tr mat-header-row *matHeaderRowDef="correspondentsColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: correspondentsColumns;"></tr>
+            </table>
+        
+            <mat-paginator #correspondentsPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+          </div>
+        
+          <canvas id="correspondentBalanceChart" height="300"></canvas>
+          <p class="text-sm text-center text-gray-500 mt-2">
+            Average balance of correspondent accounts during the third quarter
+          </p>
+        </div>
+        
+        
+
+    </div>
+
+  </div>
+
+
+</div>
+</div>

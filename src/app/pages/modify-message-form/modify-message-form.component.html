@@ -1,0 +1,283 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-hidden">
+    <mat-drawer-container class="h-full flex-auto">
+        <!-- Drawer -->
+        <mat-drawer
+            class="w-72 dark:bg-gray-900"
+            [autoFocus]="false"
+            [mode]="'over'"
+            #matDrawer
+        >
+            <message-sidebar-menu></message-sidebar-menu>
+        </mat-drawer>
+
+        <!-- Drawer content -->
+        <mat-drawer-content class="flex flex-col">
+            <!-- Header -->
+            <div
+                class="bg-default flex flex-0 flex-col p-6 pb-22 sm:flex-row sm:items-center sm:justify-between dark:bg-transparent"
+            >
+                <div class="min-w-0 flex-1">
+                    <!-- Breadcrumbs -->
+                    <div>
+                        <div
+                            class="hidden flex-wrap items-center font-medium sm:flex"
+                        >
+                            <div>
+                                <a class="whitespace-nowrap text-primary-500"
+                                    >Message Processing</a
+                                >
+                            </div>
+
+                            <div
+                                class="ml-1 flex items-center whitespace-nowrap"
+                            >
+                                <mat-icon
+                                    class="text-secondary icon-size-5"
+                                    [svgIcon]="'heroicons_mini:chevron-right'"
+                                ></mat-icon>
+                                <a class="text-secondary ml-1"
+                                    >Modify Message</a
+                                >
+                            </div>
+                        </div>
+                        <div class="flex sm:hidden">
+                            <a
+                                class="text-secondary -ml-1.5 inline-flex items-center font-medium"
+                                [routerLink]="'./..'"
+                            >
+                                <mat-icon
+                                    class="text-secondary icon-size-5"
+                                    [svgIcon]="'heroicons_solid:chevron-left'"
+                                ></mat-icon>
+                                <span class="ml-1">Back</span>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Title -->
+                    <div class="mt-2">
+                        <h2
+                            class="truncate text-3xl font-extrabold leading-7 tracking-tight sm:leading-10 md:text-4xl"
+                        >
+                            {{
+                                messageData?.messageContent?.messageType ||
+                                    'Loading...'
+                            }}<mat-icon
+                                class="text-secondary icon-size-5"
+                                [svgIcon]="'heroicons_mini:chevron-right'"
+                            ></mat-icon>
+                            <span class="text-secondary">
+                                {{
+                                    messageData?.messageContent?.headerForm
+                                        ?.uetr || 'Loading...'
+                                }}
+                            </span>
+                        </h2>
+                    </div>
+                </div>
+                <!-- Actions -->
+                <div class="mt-6 flex shrink-0 items-center sm:ml-4 sm:mt-0">
+                    <button mat-icon-button (click)="matDrawer.toggle()">
+                        <mat-icon
+                            [svgIcon]="'heroicons_outline:bars-3'"
+                        ></mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main -->
+            <div
+                class="bg-card -mt-16 flex-auto overflow-y-auto rounded-t-2xl p-6 shadow sm:p-10"
+                cdkScrollable
+            >
+                <!-- Main -->
+                <div
+                    class="bg-card -mt-16 flex-auto rounded-t-2xl p-6 shadow sm:p-10"
+                >
+                    <div class="form-container">
+                        <!-- Loading indicator -->
+                        <mat-progress-bar
+                            *ngIf="!isDataLoaded"
+                            mode="indeterminate"
+                        ></mat-progress-bar>
+
+                        <!-- Rest of the content only shows when data is loaded -->
+                        <ng-container *ngIf="isDataLoaded">
+                            <mat-card class="message-form-card">
+                                <mat-card-content>
+                                    <mat-horizontal-stepper linear #stepper>
+                                        <!-- Message Details Step -->
+                                        <mat-step label="Message Details">
+                                            <app-message-header-form
+                                                mode="edit"
+                                            ></app-message-header-form>
+                                            <div class="step-actions">
+                                                <button
+                                                    mat-stroked-button
+                                                    color="warn"
+                                                    (click)="onCancel()"
+                                                    class="cancel-button"
+                                                >
+                                                    <mat-icon>close</mat-icon>
+                                                    <span>Cancel</span>
+                                                </button>
+                                                <button
+                                                    mat-raised-button
+                                                    color="primary"
+                                                    (click)="onChangeQueue()"
+                                                    [disabled]="
+                                                        userProfile?.username ===
+                                                        messageData?.creator
+                                                    "
+                                                    [matTooltip]="
+                                                        userProfile?.username ===
+                                                        messageData?.creator
+                                                            ? 'Cannot reject your own message'
+                                                            : ''
+                                                    "
+                                                    class="queue-button"
+                                                >
+                                                    <mat-icon
+                                                        class="icon-size-4"
+                                                        [svgIcon]="
+                                                            'heroicons_mini:arrow-right'
+                                                        "
+                                                    ></mat-icon>
+                                                    <span
+                                                        >Send to Approval
+                                                        Queue</span
+                                                    >
+                                                </button>
+                                                <button
+                                                    mat-flat-button
+                                                    color="accent"
+                                                    matStepperNext
+                                                    class="next-button"
+                                                >
+                                                    <span>Next</span>
+                                                    <mat-icon
+                                                        >arrow_forward</mat-icon
+                                                    >
+                                                </button>
+                                            </div>
+                                        </mat-step>
+
+                                        <!-- Message Content Step -->
+                                        <mat-step label="Message Content">
+                                            <app-message-body-form
+                                                mode="edit"
+                                            ></app-message-body-form>
+                                            <div class="step-actions">
+                                                <button
+                                                    mat-stroked-button
+                                                    matStepperPrevious
+                                                    class="prev-button"
+                                                >
+                                                    <mat-icon
+                                                        >arrow_back</mat-icon
+                                                    >
+                                                    <span>Previous</span>
+                                                </button>
+                                                <button
+                                                    mat-stroked-button
+                                                    color="warn"
+                                                    (click)="onCancel()"
+                                                    class="cancel-button"
+                                                >
+                                                    <mat-icon>close</mat-icon>
+                                                    <span>Cancel</span>
+                                                </button>
+                                                <button
+                                                    mat-flat-button
+                                                    color="accent"
+                                                    matStepperNext
+                                                    class="next-button"
+                                                >
+                                                    <span>Next</span>
+                                                    <mat-icon
+                                                        >arrow_forward</mat-icon
+                                                    >
+                                                </button>
+                                            </div>
+                                        </mat-step>
+
+                                        <!-- Validation Step -->
+                                        <mat-step label="Validation">
+                                            <app-message-validation></app-message-validation>
+                                            <div class="step-actions">
+                                                <button
+                                                    mat-stroked-button
+                                                    matStepperPrevious
+                                                    class="prev-button"
+                                                >
+                                                    <mat-icon
+                                                        >arrow_back</mat-icon
+                                                    >
+                                                    <span>Previous</span>
+                                                </button>
+                                                <button
+                                                    mat-stroked-button
+                                                    color="warn"
+                                                    (click)="onCancel()"
+                                                    class="cancel-button"
+                                                >
+                                                    <mat-icon>close</mat-icon>
+                                                    <span>Cancel</span>
+                                                </button>
+                                                <button
+                                                    mat-flat-button
+                                                    color="accent"
+                                                    matStepperNext
+                                                    class="next-button"
+                                                >
+                                                    <span>Next</span>
+                                                    <mat-icon
+                                                        >arrow_forward</mat-icon
+                                                    >
+                                                </button>
+                                            </div>
+                                        </mat-step>
+
+                                        <!-- Summary and Save Step -->
+                                        <mat-step label="Summary & Save">
+                                            <app-message-summary></app-message-summary>
+                                            <div class="step-actions">
+                                                <button
+                                                    mat-stroked-button
+                                                    matStepperPrevious
+                                                    class="prev-button"
+                                                >
+                                                    <mat-icon
+                                                        >arrow_back</mat-icon
+                                                    >
+                                                    <span>Previous</span>
+                                                </button>
+                                                <button
+                                                    mat-stroked-button
+                                                    color="warn"
+                                                    (click)="onCancel()"
+                                                    class="cancel-button"
+                                                >
+                                                    <mat-icon>close</mat-icon>
+                                                    <span>Cancel</span>
+                                                </button>
+                                                <button
+                                                    mat-raised-button
+                                                    color="primary"
+                                                    (click)="onSave()"
+                                                    class="save-button"
+                                                >
+                                                    <mat-icon>save</mat-icon>
+                                                    <span>Save Changes</span>
+                                                </button>
+                                            </div>
+                                        </mat-step>
+                                    </mat-horizontal-stepper>
+                                </mat-card-content>
+                            </mat-card>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </mat-drawer-content>
+    </mat-drawer-container>
+</div>

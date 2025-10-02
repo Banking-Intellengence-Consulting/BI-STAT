@@ -1,0 +1,147 @@
+<mat-expansion-panel>
+  <mat-expansion-panel-header>
+    <mat-panel-title>
+      <mat-icon>filter_list</mat-icon>
+      <span class="ml-2">Dashboard Filters</span>
+    </mat-panel-title>
+  </mat-expansion-panel-header>
+
+  <form #filterForm="ngForm" class="filter-form">
+    <!-- Date Range Section -->
+    <div class="filter-section">
+      <h3 class="section-title">Time Period</h3>
+      <div class="filter-row">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Date Range</mat-label>
+          <mat-date-range-input [rangePicker]="picker">
+            <input matStartDate [(ngModel)]="messageFilter.dateStart" 
+                   placeholder="Start date" name="dateStart">
+            <input matEndDate [(ngModel)]="messageFilter.dateEnd" 
+                   placeholder="End date" name="dateEnd">
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-date-range-picker #picker></mat-date-range-picker>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Message Details Section -->
+    <div class="filter-section">
+      <h3 class="section-title">Message Details</h3>
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Message Type</mat-label>
+          <mat-select [(ngModel)]="messageFilter.messageType" name="messageType">
+            <mat-option [value]="null">All Types</mat-option>
+            <mat-option *ngFor="let type of messageTypeList" [value]="type">
+              {{ type }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>message</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Direction</mat-label>
+          <mat-select [(ngModel)]="messageFilter.messageDirection" name="direction">
+            <mat-option [value]="null">All Directions</mat-option>
+            <mat-option *ngFor="let direction of directionList" [value]="direction">
+              {{ direction }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>swap_horiz</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Reference</mat-label>
+          <input matInput [(ngModel)]="messageFilter.reference" 
+                 name="reference" placeholder="Message Reference">
+          <mat-icon matSuffix>tag</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>UETR</mat-label>
+          <input matInput [(ngModel)]="messageFilter.uetr" 
+                 name="uetr" placeholder="UETR">
+          <mat-icon matSuffix>fingerprint</mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Institution Details Section -->
+    <div class="filter-section">
+      <h3 class="section-title">Institution Details</h3>
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Sender BIC</mat-label>
+          <input matInput [(ngModel)]="messageFilter.sender" 
+                 name="sender" placeholder="Sender BIC">
+          <mat-icon matSuffix>account_balance</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Receiver BIC</mat-label>
+          <input matInput [(ngModel)]="messageFilter.receiver" 
+                 name="receiver" placeholder="Receiver BIC">
+          <mat-icon matSuffix>account_balance</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Correspondent BIC</mat-label>
+          <input matInput [(ngModel)]="messageFilter.correspondantInstitution" 
+                 name="correspondantInstitution" placeholder="Correspondent BIC">
+          <mat-icon matSuffix>account_balance</mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Financial Details Section -->
+    <div class="filter-section">
+      <h3 class="section-title">Financial Details</h3>
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Currency</mat-label>
+          <mat-select [(ngModel)]="messageFilter.currency" name="currency">
+            <mat-option [value]="null">All Currencies</mat-option>
+            <mat-option *ngFor="let curr of currencyList" [value]="curr.code">
+              <div class="currency-option">
+                <img [src]="curr.flag" [alt]="curr.code" class="currency-flag">
+                <span>{{ formatCurrency(curr) }}</span>
+              </div>
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>currency_exchange</mat-icon>
+        </mat-form-field>
+
+        <div class="amount-filter">
+          <mat-form-field appearance="outline" class="amount-operator">
+            <mat-label>Operator</mat-label>
+            <mat-select [(ngModel)]="messageFilter.operation" name="operation">
+              <mat-option value="equal">=</mat-option>
+              <mat-option value="greaterThan">></mat-option>
+              <mat-option value="lessThan"><</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="amount-value">
+            <mat-label>Amount</mat-label>
+            <input matInput type="number" [(ngModel)]="messageFilter.amount" 
+                   name="amount" placeholder="Enter amount">
+            <mat-icon matSuffix>attach_money</mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="filter-actions">
+      <button mat-stroked-button color="warn" (click)="clearFilter()" [disabled]="loading">
+        <mat-icon>clear</mat-icon>
+        Clear All
+      </button>
+      <button mat-flat-button color="primary" (click)="applyFilter()" [disabled]="loading">
+        <mat-icon>{{ loading ? 'hourglass_empty' : 'filter_alt' }}</mat-icon>
+        {{ loading ? 'Applying...' : 'Apply Filters' }}
+      </button>
+    </div>
+  </form>
+</mat-expansion-panel>

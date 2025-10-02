@@ -1,0 +1,163 @@
+
+  <!-- <div class="sidebar-section">
+    <app-message-sidebar></app-message-sidebar>
+  </div> -->
+
+  <div class="content-section">
+    <!-- <div class="message-header-bar">
+      <app-message-header
+        [message]="currentMessage$ | async"
+      ></app-message-header>
+
+      <div class="message-actions">
+        <div class="action-buttons">
+          <button mat-stroked-button (click)="handleSaveDraft()" class="action-button">
+            <mat-icon>save</mat-icon>
+            Save Template
+          </button>
+          
+          <div class="dispose-container">
+            <mat-form-field appearance="outline" class="queue-select">
+              <mat-select
+                [(ngModel)]="selectedQueue"
+                placeholder="Select Queue"
+              >
+                <mat-option value="MODIFICATION_QUEUE">
+                  <mat-icon>edit</mat-icon>
+                  Modification Queue
+                </mat-option>
+                <mat-option value="APPROVAL_QUEUE">
+                  <mat-icon>check_circle</mat-icon>
+                  Approve Queue
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <button
+              mat-raised-button
+              color="primary"
+              [disabled]="!selectedQueue"
+              (click)="handleDispose()"
+              class="dispose-button"
+            >
+              <mat-icon>send</mat-icon>
+              Dispose
+            </button>
+          </div>
+        </div>
+      </div>
+    </div> -->
+
+    <app-message-stepper [mode]="activeMode"></app-message-stepper>
+  </div>
+
+
+<style>
+.message-creator-container {
+  display: flex;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.sidebar-section {
+  width: 300px;
+  background-color: white;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+  z-index: 1;
+}
+
+.content-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.message-header-bar {
+  background-color: white;
+  padding: 16px 24px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.message-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.action-button:hover {
+  background-color: #f5f5f5;
+  transform: translateY(-1px);
+}
+
+.dispose-container {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.queue-select {
+  min-width: 200px;
+}
+
+.dispose-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 24px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.dispose-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.stepper-section {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  background-color: #f5f5f5;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .message-creator-container {
+    flex-direction: column;
+  }
+
+  .sidebar-section {
+    width: 100%;
+    height: auto;
+  }
+
+  .message-header-bar {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .message-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+</style>

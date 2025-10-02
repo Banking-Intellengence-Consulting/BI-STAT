@@ -1,0 +1,31 @@
+pre {
+    background-color: #f5f5f5;
+    padding: 16px;
+    border-radius: 4px;
+    overflow: auto;
+    max-height: 300px;
+  }
+  .close-button {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Space between the icon and text */
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .close-button mat-icon {
+    font-size: 20px;
+  }
+  
+  .close-button:hover {
+    background-color: #f44336; /* Slightly darker red on hover */
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .close-button:active {
+    background-color: #d32f2f; /* Even darker red for active state */
+  }
+  

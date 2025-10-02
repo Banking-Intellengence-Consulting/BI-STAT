@@ -1,0 +1,74 @@
+.validation-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .alert-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 4px;
+
+    &.success {
+      background-color: rgba(76, 175, 80, 0.1);
+
+      mat-icon {
+        color: #4caf50;
+      }
+    }
+
+    &.warning {
+      background-color: rgba(255, 152, 0, 0.1);
+
+      mat-icon {
+        color: #ff9800;
+      }
+    }
+
+    &.error {
+      background-color: rgba(244, 67, 54, 0.1);
+
+      mat-icon {
+        color: #f44336;
+      }
+    }
+
+    .alert-content {
+      h3 {
+        margin: 0 0 8px 0;
+        font-size: 16px;
+      }
+
+      p {
+        margin: 0;
+        color: rgba(0, 0, 0, 0.6);
+      }
+    }
+  }
+
+  .issues-container {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    padding: 16px;
+
+    h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .error-icon {
+      color: #f44336;
+    }
+
+    .warning-icon {
+      color: #ff9800;
+    }
+  }
+
+  .status-button {
+    align-self: flex-start;
+    margin-top: 16px;
+  }
+}

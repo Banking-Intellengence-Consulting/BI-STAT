@@ -1,0 +1,55 @@
+<div class="sidebar-container">
+  <div class="sidebar-header">
+    <h2>SWIFT Messages</h2>
+    <button mat-raised-button color="primary">
+      <mat-icon>add_circle</mat-icon>
+      New Message
+    </button>
+  </div>
+
+  <div class="sidebar-filters">
+    <mat-button-toggle-group>
+      <mat-button-toggle value="recent">Recent</mat-button-toggle>
+      <mat-button-toggle value="drafts">Drafts</mat-button-toggle>
+      <mat-button-toggle value="sent">Sent</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <div class="sidebar-content">
+    <mat-nav-list>
+      <a
+        mat-list-item
+        *ngFor="let message of messages"
+        class="message-item"
+        [ngClass]="getStatusClass(message.status)"
+        (click)="onMessageSelect(message)"
+      >
+        <mat-icon matListItemIcon [ngClass]="getStatusClass(message.status)">
+          {{ getStatusIcon(message.status) }}
+        </mat-icon>
+        <div matListItemTitle>
+          {{
+            (message.messageContent?.headerForm?.typeDescription
+              | slice: 0 : 2) +
+              ' ' +
+              (message.messageContent?.headerForm?.typeDescription
+                | slice: 2) || 'New Message'
+          }}
+
+          {{ message.creator }}
+        </div>
+
+        <div matListItemLine>
+          {{ message.creationTime | date: 'medium' }}
+        </div>
+      </a>
+    </mat-nav-list>
+  </div>
+
+  <div class="sidebar-footer">
+    <button mat-stroked-button class="archive-button">
+      <mat-icon>archive</mat-icon>
+      Archived Messages
+    </button>
+  </div>
+</div>

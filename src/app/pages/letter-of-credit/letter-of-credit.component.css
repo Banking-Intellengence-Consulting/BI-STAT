@@ -1,0 +1,79 @@
+.grid-container {
+    margin: 20px;
+  }
+  
+  .dashboard-card {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+  }
+  
+  .more-button {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+  }
+  
+  .dashboard-card-content {
+    text-align: center;
+  }
+  
+  .filter-section {
+    background-color: white;
+    border-radius: 5px;
+    padding: 1rem;
+    gap: 30px;
+  }
+  
+  .flex {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  
+  .card {
+    flex: 1; /* Allow the card to grow and fill available space */
+    height: 150px;
+    border-radius: 5px;
+    padding: 10px;
+    background-color: white;
+    min-width: 250px; /* Set a minimum width for the card */
+  }
+  
+  .container {
+    display: flex;
+    justify-content: center;
+  }
+  
+
+  .poppins-regular {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  .poppins-medium {
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-style: normal;
+  }
+  
+  .poppins-semibold {
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-style: normal;
+  }
+  
+  .poppins-bold {
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    font-style: normal;
+  }
+
+  .page-break {
+    page-break-before: always;
+    display: block;
+    height: 0;
+  }

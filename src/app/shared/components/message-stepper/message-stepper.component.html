@@ -1,0 +1,52 @@
+<div class="stepper-container">
+    <mat-horizontal-stepper linear #stepper (selectionChange)="onStepChange($event)">
+        <mat-step label="Header" state="header">
+            <app-message-header-form [mode]="mode"></app-message-header-form>
+        </mat-step>
+
+        <mat-step label="Body" state="body">
+            <app-message-body-form [mode]="mode"></app-message-body-form>
+        </mat-step>
+
+        <mat-step label="Validation" state="validation">
+            <app-message-validation></app-message-validation>
+        </mat-step>
+
+        <mat-step label="Summary" state="summary">
+            <app-message-summary></app-message-summary>
+            <div class="summary-actions">
+                <mat-form-field appearance="outline" class="queue-select">
+                    <mat-label>Select Queue</mat-label>
+                    <mat-select [formControl]="selectedQueueControl">
+                        <mat-option value="MODIFICATION_QUEUE">
+                            <mat-icon>edit</mat-icon>
+                            Modification Queue
+                        </mat-option>
+                        <mat-option value="APPROVAL_QUEUE">
+                            <mat-icon>check_circle</mat-icon>
+                            Approval Queue
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <div class="action-buttons">
+                    <button
+                        mat-raised-button
+                        color="primary"
+                        (click)="handleDispose()"
+                        [disabled]="!selectedQueueControl.value"
+                    >
+                        <mat-icon>send</mat-icon>
+                        Dispose to
+                        {{ selectedQueueControl.value === 'MODIFICATION_QUEUE' ? 'Modification' : 'Approval' }} Queue
+                    </button>
+
+                    <button mat-raised-button color="accent" (click)="openPrintDialog()">
+                        <mat-icon>print</mat-icon>
+                        Print Message
+                    </button>
+                </div>
+            </div>
+        </mat-step>
+    </mat-horizontal-stepper>
+</div>

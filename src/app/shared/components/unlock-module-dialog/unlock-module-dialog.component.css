@@ -1,0 +1,128 @@
+/* Modern Activation Component Styles */
+
+.activation-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100%;
+    padding: 2rem 1rem;
+   
+  }
+  
+  .activation-card {
+    width: 100%;
+    max-width: 650px;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #ffffff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  }
+  
+  .card-header {
+    padding: 2rem;
+    background: linear-gradient(135deg, #0ea5e9, #171d2a);
+    color: white;
+    text-align: center;
+  }
+  
+  h2 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  
+  .subtitle {
+    margin: 0.5rem 0 0;
+    opacity: 0.9;
+    font-size: 0.95rem;
+  }
+  
+  .card-body {
+    padding: 2rem;
+  }
+  
+  .input-wrapper {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+  
+  .activation-input {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #f8fafc;
+    transition: all 0.2s ease;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+  
+  .activation-input:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+  }
+  
+  .activation-button {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(to right, #0ea5e9, #2563eb);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .activation-button:hover {
+    background: linear-gradient(to right, #0284c7, #1d4ed8);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+  }
+  
+  .activation-button:active {
+    transform: translateY(0);
+  }
+  
+  .message-container {
+    margin-top: 1.5rem;
+  }
+  
+  .message {
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    margin: 0;
+  }
+  
+  .error-message {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border-left: 4px solid #ef4444;
+  }
+  
+  .success-message {
+    background-color: #dcfce7;
+    color: #15803d;
+    border-left: 4px solid #22c55e;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 480px) {
+    .card-header {
+      padding: 1.5rem;
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+    }
+    
+    h2 {
+      font-size: 1.5rem;
+    }
+  }

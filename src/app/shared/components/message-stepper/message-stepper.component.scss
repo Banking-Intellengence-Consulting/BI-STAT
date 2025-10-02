@@ -1,0 +1,58 @@
+.stepper-container {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+
+    ::ng-deep {
+        .mat-step-header {
+            cursor: default;
+        }
+        .mat-horizontal-stepper-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mat-horizontal-content-container {
+            flex: 1;
+            overflow: auto;
+            padding: 24px 0 0 0;
+        }
+    }
+
+    .step-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        // margin-top: 24px;
+        padding: 8px 0;
+        border-top: 1px solid rgba(0, 0, 0, 0.12);
+    }
+}
+
+.summary-actions {
+    margin-top: 24px;
+    padding: 16px;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .queue-select {
+        width: 100%;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 16px;
+        justify-content: flex-end;
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    }
+}

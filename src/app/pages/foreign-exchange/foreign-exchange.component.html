@@ -1,0 +1,457 @@
+<div>
+    <div class="filter-section drop-shadow-3">
+      <div
+        style="max-height: 100px; display: flex; gap: 20px; align-items: center; justify-content: space-between;"
+      >
+      <div style="max-height: 100px; display: flex; gap: 20px; align-items: center;">
+        <mat-form-field
+          appearance="outline"
+          style="height: 60px"
+          (dateInput)="filterDashboard()"
+        >
+          <mat-label>Enter a date range</mat-label>
+          <mat-date-range-input [rangePicker]="picker">
+            <input
+              matStartDate
+              [formControl]="startDate"
+              placeholder="Start date"
+            />
+            <input matEndDate [formControl]="endDate" placeholder="End date" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle
+            matIconSuffix
+            [for]="picker"
+          ></mat-datepicker-toggle>
+          <mat-date-range-picker #picker></mat-date-range-picker>
+        </mat-form-field>
+        <button
+          mat-flat-button
+          style="margin-right: 10px; height: 52px"
+          (click)="filterDashboard()"
+        >
+          <mat-icon>filter_alt</mat-icon> Filter
+        </button>
+      </div>
+      <div>
+          <button
+          mat-flat-button
+          (click)="printDashboard()"
+        >
+          <mat-icon>download</mat-icon> Export
+        </button>
+      </div>
+      </div>
+    </div>
+    <br />
+    <div id="dashboard">
+        <div class="flex" style="gap: 20px; justify-content: space-between;">
+            <div>
+            <h6 class="poppins-semibold" style="margin-top: 8px">Foreign Exchange Transactions (Input)</h6>
+            </div>
+        </div>
+        <br>
+        <div class="flex p-3" style="gap: 25px">
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[278px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Sold Transactions</h3>
+                    <mat-icon class="text-gray-400">sync_alt</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#152540] mb-2">
+                    {{ foreignExchangeTransactionCountInput.soldCount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="soldCountInputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[278px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Bought Transactions</h3>
+                    <mat-icon class="text-gray-400">sync_alt</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#dc2626] mb-2">
+                    {{ foreignExchangeTransactionCountInput.boughtCount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="boughtCountInputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[278px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Party A Count</h3>
+                    <mat-icon class="text-gray-400">person</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#1f7a1f] mb-2">
+                    {{ foreignExchangeTransactionCountInput.partyACount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="partyACountInputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[278px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Party B Count</h3>
+                    <mat-icon class="text-gray-400">people</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#152540] mb-2">
+                    {{ foreignExchangeTransactionCountInput.partyBCount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="partyBCountInputChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class =" flex p-3"style="display: flex; flex-direction: row; gap: 20px; flex-wrap: wrap;">
+          <div class="card" style="height: 550px">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [options]="foreignSoldExchangeAmountPerCurrency"
+              style="width: 100%; height: 550px; display: block;"
+            ></highcharts-chart>
+          </div>
+          <div class="card" style="height: 550px">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [options]="foreignSoldExchangeCountPerCurrency"
+              style="width: 100%; height: 550px; display: block;"
+            ></highcharts-chart>
+          </div>
+        </div>
+        <br>
+        <div class="page-break"></div>
+        <div class =" flex p-3" style="display: flex; flex-direction: row; gap: 20px; flex-wrap: wrap;">
+          <div class="card" style="height: 550px">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [options]="foreignBoughtExchangeAmountPerCurrency"
+              style="width: 100%; height: 550px; display: block;"
+            ></highcharts-chart>
+          </div>
+          <div class="card" style="height: 550px">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [options]="foreignBoughtExchangeCountPerCurrency"
+              style="width: 100%; height: 550px; display: block;"
+            ></highcharts-chart>
+          </div>
+        </div>
+        <br>
+        <div class="page-break"></div>
+        <div class =" flex p-3" style="display: flex; flex-direction: row; gap: 20px; flex-wrap">
+          <div class="mat-elevation-z2" style="flex: 1">
+            <p class="poppins-semibold" style="margin-top: 8px; margin-left: 10px;">Sold Transactions</p>
+            <div class="p-4">
+              <mat-form-field class="w-full">
+                <mat-label>Search</mat-label>
+                <input matInput (keyup)="applyFilterSoldInput($event)" placeholder="Search in table" #inputSoldInput>
+              </mat-form-field>
+            </div>
+            <table
+              mat-table
+              class="full-width-table"
+              [dataSource]="soldInputdataSource"
+              matSort
+              aria-label="Elements"
+            >
+              <ng-container matColumnDef="partyA">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  Party A
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.partyA }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="partyB">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  Party B
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.partyB }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="currency">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  Currency
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.currency }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+                <td mat-cell *matCellDef="let row">{{ row.amount }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="count">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Transaction count</th>
+                <td mat-cell *matCellDef="let row">{{ row.count }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+              </table>
+              <mat-paginator #soldInputPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+            </div>
+            <div class="mat-elevation-z2" style="flex: 1">
+              <p class="poppins-semibold" style="margin-top: 8px; margin-left: 10px;">Bought Transactions</p>
+              <div class="p-4">
+                <mat-form-field class="w-full">
+                  <mat-label>Search</mat-label>
+                  <input matInput (keyup)="applyFilterBoughtInput($event)" placeholder="Search in table" #inputBoughtInput>
+                </mat-form-field>
+              </div>
+              <table
+                mat-table
+                class="full-width-table"
+                [dataSource]="boughtInputDataSource"
+                matSort
+                aria-label="Elements"
+              >
+                <ng-container matColumnDef="partyA">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Party A
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.partyA }}</td>
+                </ng-container>
+  
+                <ng-container matColumnDef="partyB">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Party B
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.partyB }}</td>
+                </ng-container>
+  
+                <ng-container matColumnDef="currency">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Currency
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.currency }}</td>
+                </ng-container>
+  
+                <ng-container matColumnDef="amount">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+                  <td mat-cell *matCellDef="let row">{{ row.amount }}</td>
+                </ng-container>
+  
+                <ng-container matColumnDef="count">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Transaction count</th>
+                  <td mat-cell *matCellDef="let row">{{ row.count }}</td>
+                </ng-container>
+  
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                </table>
+                <mat-paginator #boughtInputPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+              </div>
+          </div>
+          <div class="page-break"></div>
+          <br><br><br>
+
+          <div class="flex" style="gap: 20px; justify-content: space-between;">
+            <div>
+            <h6 class="poppins-semibold" style="margin-top: 8px">Foreign Exchange Transactions (Output)</h6>
+            </div>
+        </div>
+        <br>
+        <div class="flex p-3" style="gap: 25px">
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[278px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Sold Transactions</h3>
+                    <mat-icon class="text-gray-400">sync_alt</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#152540] mb-2">
+                    {{ foreignExchangeTransactionCountOutput.soldCount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="soldCountOutputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[278px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Bought Transactions</h3>
+                    <mat-icon class="text-gray-400">sync_alt</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#dc2626] mb-2">
+                    {{ foreignExchangeTransactionCountOutput.boughtCount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="boughtCountOutputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[278px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Party A Count</h3>
+                    <mat-icon class="text-gray-400">person</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#1f7a1f] mb-2">
+                    {{ foreignExchangeTransactionCountOutput.partyACount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="partyACountOutputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-4 w-full max-w-[278px]">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-sm font-medium text-[#152540]">Party B Count</h3>
+                    <mat-icon class="text-gray-400">people</mat-icon>
+                </div>
+                <h2 class="text-2xl font-extrabold text-[#152540] mb-2">
+                    {{ foreignExchangeTransactionCountOutput.partyBCount }}
+                </h2>
+                <div class="relative h-20">
+                    <canvas id="partyBCountOutputChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class =" flex p-3" style="display: flex; flex-direction: row; gap: 20px; flex-wrap: wrap;">
+          <div class="card" style="height: 550px">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [options]="foreignSoldExchangeAmountPerCurrencyOutput"
+              style="width: 100%; height: 550px; display: block;"
+            ></highcharts-chart>
+          </div>
+          <div class="card" style="height: 550px">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [options]="foreignSoldExchangeCountPerCurrencyOutput"
+              style="width: 100%; height: 550px; display: block;"
+            ></highcharts-chart>
+          </div>
+        </div>
+        <br>
+        <div class="page-break"></div>
+        <div class =" flex p-3" style="display: flex; flex-direction: row; gap: 20px; flex-wrap: wrap;">
+          <div class="card" style="height: 550px">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [options]="foreignBoughtExchangeAmountPerCurrencyOutput"
+              style="width: 100%; height: 550px; display: block;"
+            ></highcharts-chart>
+          </div>
+          <div class="card" style="height: 550px">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [options]="foreignBoughtExchangeCountPerCurrencyOutput"
+              style="width: 100%; height: 550px; display: block;"
+            ></highcharts-chart>
+          </div>
+        </div>
+        <br>
+        <div class="page-break"></div>
+        <div class =" flex p-3" style="display: flex; flex-direction: row; gap: 20px; flex-wrap: wrap">
+          <div class="mat-elevation-z2" style="flex: 1">
+            <p class="poppins-semibold" style="margin-top: 8px; margin-left: 10px;">Sold Transactions</p>
+            <div class="p-4">
+              <mat-form-field class="w-full">
+                <mat-label>Search</mat-label>
+                <input matInput (keyup)="applyFilterSoldOutput($event)" placeholder="Search in table" #inputSoldOutput>
+              </mat-form-field>
+            </div>
+            <table
+              mat-table
+              class="full-width-table"
+              [dataSource]="soldOutputdataSource"
+              matSort
+              aria-label="Elements"
+            >
+              <ng-container matColumnDef="partyA">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  Party A
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.partyA }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="partyB">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  Party B
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.partyB }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="currency">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  Currency
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.currency }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+                <td mat-cell *matCellDef="let row">{{ row.amount }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="count">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Transaction count</th>
+                <td mat-cell *matCellDef="let row">{{ row.count }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+              </table>
+              <mat-paginator #soldOutputPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+            </div>
+            <div class="mat-elevation-z2" style="flex: 1">
+              <p class="poppins-semibold" style="margin-top: 8px; margin-left: 10px;">Bought Transactions</p>
+              <div class="p-4">
+                <mat-form-field class="w-full">
+                  <mat-label>Search</mat-label>
+                  <input matInput (keyup)="applyFilterBoughtOutput($event)" placeholder="Search in table" #inputBoughtOutput>
+                </mat-form-field>
+              </div>
+              <table
+                mat-table
+                class="full-width-table"
+                [dataSource]="boughtOutputDataSource"
+                matSort
+                aria-label="Elements"
+              >
+                <ng-container matColumnDef="partyA">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Party A
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.partyA }}</td>
+                </ng-container>
+  
+                <ng-container matColumnDef="partyB">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Party B
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.partyB }}</td>
+                </ng-container>
+  
+                <ng-container matColumnDef="currency">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Currency
+                  </th>
+                  <td mat-cell *matCellDef="let row">{{ row.currency }}</td>
+                </ng-container>
+  
+                <ng-container matColumnDef="amount">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+                  <td mat-cell *matCellDef="let row">{{ row.amount }}</td>
+                </ng-container>
+  
+                <ng-container matColumnDef="count">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Transaction count</th>
+                  <td mat-cell *matCellDef="let row">{{ row.count }}</td>
+                </ng-container>
+  
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                </table>
+                <mat-paginator #boughtOutputPaginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+              </div>
+          </div>
+
+
+    </div>
+</div>
+
+<div>
+<mat-menu></mat-menu>
+</div>

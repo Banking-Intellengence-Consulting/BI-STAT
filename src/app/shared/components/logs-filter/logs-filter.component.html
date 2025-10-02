@@ -1,0 +1,66 @@
+<mat-card-title class="title">Filter Logs</mat-card-title>
+<mat-card-content>
+    <form (ngSubmit)="applyFilter()">
+        <div class="filter-group">
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Select User</mat-label>
+                <mat-select [(ngModel)]="selectedUsername" name="username">
+                    <mat-option [value]="'all'">All Users</mat-option>
+                    <mat-option *ngFor="let user of users" [value]="user.email">
+                        {{ user.email }}
+                    </mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Select Category</mat-label>
+                <mat-select [(ngModel)]="selectedCategory" name="category">
+                    <mat-option value="all">All Categories</mat-option>
+                    <mat-option value="user">User</mat-option>
+                    <mat-option value="network">Network</mat-option>
+                    <mat-option value="system">System</mat-option>
+                    <mat-option value="permission">Permissions</mat-option>
+                </mat-select>
+            </mat-form-field>
+
+            <div class="date-range">
+                <mat-form-field appearance="outline">
+                    <mat-label>Start Date</mat-label>
+                    <input
+                        matInput
+                        [matDatepicker]="picker1"
+                        [(ngModel)]="startDate"
+                        name="startDate"
+                    />
+                    <mat-datepicker-toggle
+                        matIconSuffix
+                        [for]="picker1"
+                    ></mat-datepicker-toggle>
+                    <mat-datepicker #picker1></mat-datepicker>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>End Date</mat-label>
+                    <input
+                        matInput
+                        [matDatepicker]="picker2"
+                        [(ngModel)]="endDate"
+                        name="endDate"
+                        [max]="tomorrow"
+                    />
+                    <mat-datepicker-toggle
+                        matIconSuffix
+                        [for]="picker2"
+                    ></mat-datepicker-toggle>
+                    <mat-datepicker #picker2></mat-datepicker>
+                </mat-form-field>
+            </div>
+        </div>
+    </form>
+</mat-card-content>
+<mat-card-actions class="button-group">
+    <button mat-button color="warn" (click)="closeDialog()">Cancel</button>
+    <button mat-raised-button color="primary" (click)="applyFilter()">
+        Apply Filter
+    </button>
+</mat-card-actions>

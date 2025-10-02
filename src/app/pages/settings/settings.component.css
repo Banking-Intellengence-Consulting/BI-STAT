@@ -1,0 +1,121 @@
+.container {
+  max-width: 1800px;
+  max-height: 1500px;
+  margin: 50px auto;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  color: #333;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-container {
+  margin-bottom: 20px;
+}
+
+.dropdown {
+  width: 100%;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.policies-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.policy-item {
+  flex: 1 1 calc(50% - 20px);
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.policy-details {
+  display: flex;
+  align-items: center;
+}
+
+.policy-details i {
+  margin-right: 10px;
+}
+
+.policy-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.policy-input {
+  width: 60px;
+  padding: 5px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.button-minus,
+.button-plus{
+    background-color: #4794d0;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+.button-remove {
+    
+    color: rgb(185, 9, 9);
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.button-minus:hover,
+.button-plus:hover {
+  background-color: #0056b3;
+}
+
+.save-button-container {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.button-save {
+  background-color: #4794d0;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.button-save:hover {
+  background-color: #006cbe;
+}
+
+.button-reset {
+    background-color: #f0ad4e; /* Yellow color for Reset button */
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    margin-left: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  .button-reset:hover {
+    background-color: #ec971f; /* Darker yellow on hover */
+  }
+  

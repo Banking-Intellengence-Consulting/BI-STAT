@@ -1,0 +1,177 @@
+.sidenav-container {
+  height: 100%;
+}
+
+.sidenav {
+  width: 250px;
+  border-radius: 0;
+}
+
+.sidenav .mat-toolbar {
+  background: inherit;
+}
+
+.mat-toolbar.mat-primary {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+}
+
+a[mat-list-item] {
+  display: flex;
+  align-items: center; /* Vertically centers the icon and text */
+}
+
+.ibwise-content {
+  margin: 50px;
+}
+
+mat-sidenav-content {
+  background-color: rgb(238, 238, 238);
+}
+
+.poppins-black {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-style: normal;
+}
+
+mat-expansion-panel {
+  border-radius: 0;
+}
+
+mat-expansion-panel-header {
+  padding: 0 12px;
+}
+.notification-container {
+  position: relative;
+  display: inline-block;
+  bottom: 4px;
+}
+
+.notification-icon {
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: 40px;
+
+  right: 0;
+  height: 200px;
+  width: 450px;
+
+  border-radius: 5px;
+
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+}
+.badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: red;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 6px;
+  border-radius: 50%;
+  min-width: 18px;
+  text-align: center;
+}
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: black;
+  font-size: 15px;
+  padding: 8px 15px;
+
+  border-radius: 8px;
+  background-color: rgb(238, 238, 238);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.highest-z-index {
+  z-index: 9999; /* Set a very high z-index value */
+}
+.user-info p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.icon {
+  font-size: 20px;
+  vertical-align: middle;
+}
+
+.package-icon {
+  color: #007bff;
+}
+
+.date-icon {
+  color: #28a745;
+}
+
+.timer-icon {
+  color: #dc3545;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu-item-content {
+  display: flex;
+  align-items: center;
+}
+
+.unlock-icon {
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+.unlockk-icon {
+  cursor: pointer;
+  margin-right: 10px;
+  margin-top: 11px;
+}
+.sidenav-container {
+  height: 100%;
+}
+
+.sidenav {
+  width: 250px;
+}
+
+.mat-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Style for menu items */
+mat-expansion-panel button.mat-menu-item {
+  display: flex; /* Align icon and text horizontally */
+  align-items: center; /* Vertically center the content */
+  justify-content: flex-start; /* Align content to the left */
+  padding: 8px 16px; /* Add padding for better spacing */
+  font-size: 14px; /* Adjust font size for readability */
+  text-transform: none; /* Prevent uppercase transformation */
+  white-space: nowrap; /* Prevent text wrapping */
+}
+
+/* Style for icons in menu items */
+mat-expansion-panel button.mat-menu-item mat-icon {
+  margin-right: 8px; /* Add space between the icon and text */
+  font-size: 20px; /* Adjust icon size */
+}
+
+/* Ensure proper spacing between menu items */
+mat-expansion-panel button.mat-menu-item + button.mat-menu-item {
+  margin-top: 4px; /* Add spacing between buttons */
+}

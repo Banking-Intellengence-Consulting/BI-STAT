@@ -1,0 +1,128 @@
+<div class="page-container">
+    <div class="form-container">
+      <h2 class="form-title">🖹 Header</h2>
+      
+      <div class="element-card">
+        <div class="element-header" (click)="showHeader = !showHeader">
+          <div class="element-header-left">
+            <span class="arrow" [class.arrow-down]="showHeader">▶</span>
+            <span class="element-name">Header</span>
+          </div>
+          <button class="toggle-button" [class.active]="showHeader">
+            {{ showHeader ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+  
+        <div class="element-body" *ngIf="showHeader">
+          <form [formGroup]="form">
+            <div class="input-group">
+              <span class="input-label">Unit</span>
+              <select class="input-field" formControlName="dropdown2">
+                <option *ngFor="let opt of dropdown2Options" [value]="opt">{{ opt }}</option>
+              </select>
+            </div>
+  
+            <div class="input-group">
+              <span class="input-label">Requestor DN</span>
+              <mat-form-field>
+                <input type="text"
+                      matInput
+                      [formControl]="form.get('dropdown1')"
+                      [matAutocomplete]="auto"
+                      placeholder="Search DN..."
+                      class="input-field">
+                      
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onDNSelected($event.option.value)">
+                  <mat-option *ngFor="let dn of filteredDNs" [value]="dn.dn">
+                    {{dn.dn}}
+                  </mat-option>
+                </mat-autocomplete>
+                <div class="spinner" *ngIf="isLoading">
+                  <mat-spinner diameter="20"></mat-spinner>
+                </div>
+              </mat-form-field>
+            </div>
+  
+            <div class="input-group">
+              <span class="input-label">Responder DN</span>
+              <mat-form-field>
+                <input type="text"
+                      matInput
+                      [formControl]="form.get('dropdown2')"
+                      [matAutocomplete]="auto"
+                      placeholder="Search DN..."
+                      class="input-field">
+                      
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onDNSelected($event.option.value)">
+                  <mat-option *ngFor="let dn of filteredDNs" [value]="dn.dn">
+                    {{dn.dn}}
+                  </mat-option>
+                </mat-autocomplete>
+                <mat-spinner *ngIf="isLoading" diameter="20" class="spinner"></mat-spinner>
+              </mat-form-field>
+            </div>
+  
+            <!-- Address Section -->
+            <div class="element-card">
+              <div class="element-header" (click)="showAddress = !showAddress">
+                <div class="element-header-left">
+                  <span class="arrow" [class.arrow-down]="showAddress">▶</span>
+                  <span class="element-name">Address</span>
+                </div>
+                <button class="toggle-button" [class.active]="showAddress">
+                  {{ showAddress ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+              
+              <div class="element-body" *ngIf="showAddress" [formGroupName]="'address'">
+                <div class="input-group">
+                  <span class="input-label">Institution</span>
+                  <input type="text" formControlName="institution" class="input-field">
+                </div>
+                
+                <div class="input-group">
+                  <span class="input-label">Branch</span>
+                  <input type="text" formControlName="branch" class="input-field">
+                </div>
+                
+                <div class="input-group">
+                  <span class="input-label">City</span>
+                  <input type="text" formControlName="city" class="input-field">
+                </div>
+                
+                <div class="input-group">
+                  <span class="input-label">Country</span>
+                  <input type="text" formControlName="country" class="input-field">
+                </div>
+              </div>
+            </div>
+            
+            <div class="input-group">
+              <span class="input-label">Service Name</span>
+              <input type="text" formControlName="servicename" class="input-field">
+            </div>
+            
+            <div class="input-group">
+              <span class="input-label">Identifier</span>
+              <input type="text" formControlName="identifier" class="input-field">
+            </div>
+            
+            <div class="input-group">
+              <span class="input-label">Usage Identifier</span>
+              <input type="text" formControlName="usageidentifier" class="input-field">
+            </div>
+            
+            <div class="input-group">
+              <span class="input-label">Request Subtype</span>
+              <input type="text" formControlName="requestsubtype" class="input-field">
+            </div>
+            
+            <div class="input-group">
+              <span class="input-label">User Reference</span>
+              <input type="text" formControlName="userref" class="input-field">
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>

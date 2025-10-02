@@ -1,0 +1,240 @@
+<div class="page-container">
+  <div class="draft-controls">
+    <button
+      class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition-all duration-200"
+      (click)="exportMessage()"
+    >
+      <mat-icon>download</mat-icon>
+      Export
+    </button>
+    <button
+      class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-orange-600 rounded-lg hover:bg-orange-700 focus:ring-4 focus:ring-orange-300 transition-all duration-200"
+      (click)="openEmailDialog()"
+    >
+      <mat-icon>email</mat-icon>
+      Send
+    </button>
+    <button
+      *ngIf="mode === 'approve'"
+      class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 focus:ring-4 focus:ring-green-300 transition-all duration-200"
+      (click)="validateMessage()"
+    >
+      <mat-icon>check_circle</mat-icon>
+      Validate
+    </button>
+    <button
+      *ngIf="mode === 'modify'"
+      class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 focus:ring-4 focus:ring-purple-300 transition-all duration-200"
+      (click)="updateMessage()"
+    >
+      <mat-icon>edit</mat-icon>
+      Update
+    </button>
+    <button
+      *ngIf="mode === 'modify'"
+      class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 transition-all duration-200"
+      (click)="updateQueue()"
+    >
+      <mat-icon>send</mat-icon>
+      Submit to Queue
+    </button>
+    <select 
+      *ngIf="mode === 'modify'" 
+      class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-blue-300 focus:border-blue-500 transition-all duration-200"
+      [(ngModel)]="selectedQue2"
+    >
+      <option value="" disabled selected>Select queue</option>
+      <option *ngFor="let que of queOptions2" [value]="que">{{ que }}</option>
+    </select>
+    <button
+      *ngIf="mode === 'create'"
+      class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 transition-all duration-200"
+      (click)="finishMessage()"
+    >
+      <mat-icon>send</mat-icon>
+      Submit to Queue
+    </button>
+    <select 
+      *ngIf="mode === 'create'" 
+      class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-blue-300 focus:border-blue-500 transition-all duration-200"
+      [(ngModel)]="selectedQue"
+    >
+      <option value="" disabled selected>Select queue</option>
+      <option *ngFor="let que of queOptions" [value]="que">{{ que }}</option>
+    </select>
+  </div>
+  <br>
+  <h2 class="page-title">
+    <ng-container [ngSwitch]="mode">
+      <span *ngSwitchCase="'create'">Message {{identifier}} Creation</span>
+      <span *ngSwitchCase="'modify'">Message {{identifier}} Modification</span>
+      <span *ngSwitchCase="'approve'">Message {{identifier}} Approval</span>
+    </ng-container>
+  </h2>
+  
+  <!--<h2 class="page-title"> Message {{identifier}} Creation </h2>-->
+
+  <!-- Stepper Line -->
+  <div class="stepper-container">
+    <div class="step" 
+         [class.active]="currentStep === 0" 
+         (click)="goToStep(0)">
+      <div class="circle">1</div>
+      <div class="label">Header</div>
+    </div>
+    <div class="line"></div>
+
+    <div class="step" 
+         [class.active]="currentStep === 1" 
+         (click)="goToStep(1)">
+      <div class="circle">2</div>
+      <div class="label"> Application Header</div>
+    </div>
+    <div class="line"></div>
+
+    <div class="step" 
+         [class.active]="currentStep === 2" 
+         (click)="goToStep(2)">
+      <div class="circle">3</div>
+      <div class="label">Body</div>
+    </div>
+    <div class="line"></div>
+
+    <div class="step" 
+         [class.active]="currentStep === 3" 
+         (click)="goToStep(3)">
+      <div class="circle">4</div>
+      <div class="label">Validation</div>
+    </div>
+    <div class="line"></div>
+    <div class="step" 
+         [class.active]="currentStep === 4" 
+         (click)="goToStep(4)">
+      <div class="circle">5</div>
+      <div class="label">Summary</div>
+    </div>
+  </div>
+
+  <!-- Step Content -->
+    <div class="step-content">
+      <div *ngIf="currentStep === 0">
+        <app-header
+          [formValues]="headerValues"
+          [showHeader]="showHeader"
+          [showAddress]="showAddress"
+          (formValuesChange)="saveHeaderState($event)"
+          (toggleStateChange)="saveToggleState($event)"
+          [identifier]="identifier"
+          [mode]="mode"
+        ></app-header>
+      </div>
+    
+      
+      <div *ngIf="currentStep === 1">
+        <app-app-hdr-viewer
+          [formValues]="appHdrValues"
+          (formValuesChange)="saveAppHdrState($event)"
+          (validationErrorsChanged)="onValidationErrorsChanged($event)"
+          (xmlGenerated)="onXmlGenerated($event)"
+          [mode]="mode"
+        ></app-app-hdr-viewer>
+      </div>
+    
+      
+      <div *ngIf="currentStep === 2">
+        <app-mx-body-form
+          [formValues]="bodyValues"
+          (formValuesChange)="bodyValues = $event"
+          [identifier]="identifier"
+          [mode]="mode"
+        ></app-mx-body-form>
+      </div>
+
+       
+
+
+        <div *ngIf="currentStep === 3" class="validation-section">
+          <h2 class="validation-title">Validation Results</h2>
+        
+          <!-- Application Header Errors -->
+          <div class="error-block">
+            <div class="error-header">
+              <mat-icon class="error-icon">description</mat-icon>
+              Application Header Errors
+            </div>
+        
+            <div *ngIf="applicationHeaderErrors.length > 0; else noAppHdrErrors" class="error-cards">
+              <mat-card *ngFor="let error of applicationHeaderErrors" class="error-card">
+                <mat-card-content>
+                  <div class="error-card-content">
+                    <mat-icon class="error-bullet">error_outline</mat-icon>
+                    <span class="error-message">{{ error }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+        
+            <ng-template #noAppHdrErrors>
+              <div class="no-error-message">
+                <mat-icon class="success-icon">check_circle</mat-icon>
+                No errors found in Application Header.
+              </div>
+            </ng-template>
+          </div>
+        
+          <!-- Body Errors -->
+          <div class="error-block">
+            <div class="error-header">
+              <mat-icon class="error-icon">article</mat-icon>
+              Body Errors
+            </div>
+        
+            <div *ngIf="validationErrors.length > 0; else noBodyErrors" class="error-cards">
+              <mat-card *ngFor="let error of validationErrors" class="error-card">
+                <mat-card-content>
+                  <div class="error-card-content">
+                    <mat-icon class="error-bullet">error_outline</mat-icon>
+                    <span class="error-message">{{ error }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+        
+            <ng-template #noBodyErrors>
+              <div class="no-error-message">
+                <mat-icon class="success-icon">check_circle</mat-icon>
+                No errors found in Body.
+              </div>
+            </ng-template>
+          </div>
+        </div>
+        
+        
+        
+        <div *ngIf="currentStep === 4">
+          <div class="form-container">
+            <h2 class="validation-title"> Summary of the message </h2>
+            <pre>{{ generatedAppHdrXml }}</pre>
+            <pre>{{ generatedMxBodyXml }}</pre>
+            <!-- Only show the button that matches the mode -->
+            <button
+              *ngIf="mode === 'modify'"
+              class="btn bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded"
+              (click)="updateMessage()"
+            >
+              Update
+            </button>
+            <button
+              *ngIf="mode === 'approve'"
+              class="btn bg-purple-500 hover:bg-purple-600 text-white font-medium py-2 px-4 rounded"
+              (click)="approveMessage()"
+            >
+              Approve
+            </button>
+          </div>
+        </div>
+        
+  </div>
+  
+  
+</div>

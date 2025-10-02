@@ -1,0 +1,202 @@
+<div
+    class="absolute inset-0 flex min-w-0 flex-col overflow-y-auto"
+    cdkScrollable
+>
+    <!-- Main -->
+    <div class="flex-auto p-6 sm:p-10">
+        <!-- Translation Card -->
+        <div class="rounded-xl bg-white shadow-sm dark:bg-gray-800">
+            <div class="p-6 sm:p-8">
+                <div
+                    class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                    <h2
+                        class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white"
+                    >
+                        Message Translations
+                    </h2>
+                    <div class="flex gap-2">
+                        <button
+                            mat-raised-button
+                            [color]="
+                                conversionMode === 'mtToMx' ? 'primary' : ''
+                            "
+                            (click)="toggleConversionMode()"
+                            class="flex items-center gap-2 rounded-lg px-4 py-2 transition-colors"
+                            [class.bg-primary-600]="conversionMode === 'mtToMx'"
+                            [class.text-white]="conversionMode === 'mtToMx'"
+                            [class.bg-gray-100]="conversionMode !== 'mtToMx'"
+                            [class.dark:bg-gray-700]="
+                                conversionMode !== 'mtToMx'
+                            "
+                        >
+                            <mat-icon class="icon-size-5"
+                                >arrow_forward</mat-icon
+                            >
+                            MT → MX
+                        </button>
+                        <button
+                            mat-raised-button
+                            [color]="
+                                conversionMode === 'mxToMt' ? 'primary' : ''
+                            "
+                            (click)="toggleConversionMode()"
+                            class="flex items-center gap-2 rounded-lg px-4 py-2 transition-colors"
+                            [class.bg-primary-600]="conversionMode === 'mxToMt'"
+                            [class.text-white]="conversionMode === 'mxToMt'"
+                            [class.bg-gray-100]="conversionMode !== 'mxToMt'"
+                            [class.dark:bg-gray-700]="
+                                conversionMode !== 'mxToMt'
+                            "
+                        >
+                            <mat-icon class="icon-size-5">arrow_back</mat-icon>
+                            MX → MT
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div class="flex flex-col gap-2">
+                        <label
+                            class="text-sm font-medium text-gray-700 dark:text-gray-300"
+                        >
+                            {{
+                                conversionMode === 'mtToMx'
+                                    ? 'MT Message (Source)'
+                                    : 'MT Message (Translation)'
+                            }}
+                        </label>
+                        <textarea
+                            id="mt-message"
+                            placeholder="{{
+                                conversionMode === 'mtToMx'
+                                    ? 'Enter MT message here...'
+                                    : 'MT translation will appear here...'
+                            }}"
+                            [(ngModel)]="mtMessage"
+                            rows="8"
+                            class="w-full rounded-lg border border-gray-300 bg-white p-4 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        ></textarea>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label
+                            class="text-sm font-medium text-gray-700 dark:text-gray-300"
+                        >
+                            {{
+                                conversionMode === 'mtToMx'
+                                    ? 'MX Message (Translation)'
+                                    : 'MX Message (Source)'
+                            }}
+                        </label>
+                        <textarea
+                            id="mx-message"
+                            placeholder="{{
+                                conversionMode === 'mtToMx'
+                                    ? 'MX translation will appear here...'
+                                    : 'Enter MX message here...'
+                            }}"
+                            [(ngModel)]="mxMessage"
+                            rows="8"
+                            class="w-full rounded-lg border border-gray-300 bg-white p-4 text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-center gap-4">
+                    <button
+                        mat-raised-button
+                        color="primary"
+                        (click)="convertMessage()"
+                        class="flex items-center gap-2 rounded-lg bg-primary-600 px-6 py-3 text-white transition-colors hover:bg-primary-700"
+                    >
+                        <mat-icon>autorenew</mat-icon>
+                        Convert
+                    </button>
+                    <button
+                        mat-raised-button
+                        color="accent"
+                        (click)="saveTranslation()"
+                        class="flex items-center gap-2 rounded-lg bg-accent-600 px-6 py-3 text-white transition-colors hover:bg-accent-700"
+                    >
+                        <mat-icon>save</mat-icon>
+                        Save Translation
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Card -->
+        <div class="mt-8 rounded-xl bg-white shadow-sm dark:bg-gray-800">
+            <div class="p-6 sm:p-8">
+                <h2
+                    class="mb-6 text-2xl font-bold tracking-tight text-gray-900 dark:text-white"
+                >
+                    Translation History
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr
+                                class="border-b border-gray-200 text-left dark:border-gray-700"
+                            >
+                                <th
+                                    class="pb-4 font-semibold text-gray-700 dark:text-gray-300"
+                                >
+                                    Date
+                                </th>
+                                <th
+                                    class="pb-4 font-semibold text-gray-700 dark:text-gray-300"
+                                >
+                                    MT Message
+                                </th>
+                                <th
+                                    class="pb-4 font-semibold text-gray-700 dark:text-gray-300"
+                                >
+                                    MX Message
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr
+                                *ngFor="let translation of translations"
+                                class="border-b border-gray-200 dark:border-gray-700"
+                            >
+                                <td
+                                    class="py-4 text-gray-600 dark:text-gray-400"
+                                >
+                                    {{ translation.date | date: 'medium' }}
+                                </td>
+                                <td class="py-4">
+                                    <button
+                                        mat-raised-button
+                                        color="primary"
+                                        (click)="
+                                            viewMtMessage(translation.mtMessage)
+                                        "
+                                        class="flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-white transition-colors hover:bg-primary-700"
+                                    >
+                                        <mat-icon>visibility</mat-icon>
+                                        View MT Message
+                                    </button>
+                                </td>
+                                <td class="py-4">
+                                    <button
+                                        mat-raised-button
+                                        color="accent"
+                                        (click)="
+                                            viewMxMessage(translation.mxMessage)
+                                        "
+                                        class="flex items-center gap-2 rounded-lg bg-accent-600 px-4 py-2 text-white transition-colors hover:bg-accent-700"
+                                    >
+                                        <mat-icon>visibility</mat-icon>
+                                        View MX Message
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

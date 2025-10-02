@@ -1,0 +1,89 @@
+<div class="">
+    <h2 class="dialog-title">Export Activity Report</h2>
+
+    <div class="filter-section">
+        <h3>Log Filters</h3>
+        <ng-container *ngFor="let category of categories">
+            <mat-checkbox [(ngModel)]="filters[category.id]">{{
+                category.name
+            }}</mat-checkbox>
+        </ng-container>
+    </div>
+
+    <div class="user-selection">
+        <mat-form-field class="user-select" appearance="fill">
+            <mat-label>Select User</mat-label>
+            <mat-select [(ngModel)]="selectedUser" [formControl]="userControl">
+                <mat-option value="All Users">All Users</mat-option>
+                <mat-option
+                    *ngFor="let user of filteredUsers | async"
+                    [value]="user"
+                >
+                    {{ user }}
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+    </div>
+
+    <div class="date-range-selection">
+        <h3>Date Range</h3>
+        <form [formGroup]="dateRangeForm">
+            <mat-form-field appearance="fill">
+                <mat-label>Choose a date range</mat-label>
+                <mat-date-range-input
+                    [formGroup]="dateRangeForm"
+                    [rangePicker]="picker"
+                >
+                    <input
+                        matStartDate
+                        formControlName="start"
+                        placeholder="Start date"
+                    />
+                    <input
+                        matEndDate
+                        formControlName="end"
+                        placeholder="End date"
+                    />
+                </mat-date-range-input>
+                <mat-datepicker-toggle
+                    matSuffix
+                    [for]="picker"
+                ></mat-datepicker-toggle>
+                <mat-date-range-picker #picker></mat-date-range-picker>
+            </mat-form-field>
+        </form>
+    </div>
+
+    <div class="field-selection">
+        <h3>Select Fields to Include in Report</h3>
+        <mat-checkbox [(ngModel)]="selectedColumns.timestamp"
+            >Timestamp</mat-checkbox
+        >
+        <mat-checkbox [(ngModel)]="selectedColumns.action">Action</mat-checkbox>
+        <mat-checkbox [(ngModel)]="selectedColumns.details"
+            >Details</mat-checkbox
+        >
+        <mat-checkbox [(ngModel)]="selectedColumns.actor">Actor</mat-checkbox>
+        <mat-checkbox [(ngModel)]="selectedColumns.ipAddress"
+            >IP Address</mat-checkbox
+        >
+        <mat-checkbox [(ngModel)]="selectedColumns.start">Start</mat-checkbox>
+        <mat-checkbox [(ngModel)]="selectedColumns.lastAccess"
+            >Last Access</mat-checkbox
+        >
+        <mat-checkbox [(ngModel)]="selectedColumns.timeActive"
+            >Time Active</mat-checkbox
+        >
+    </div>
+
+    <div class="button-group">
+        <button mat-button color="warn" (click)="onCancel()">Cancel</button>
+        <button
+            mat-raised-button
+            color="primary"
+            (click)="generateReportForSelectedUser()"
+        >
+            Export
+        </button>
+    </div>
+</div>

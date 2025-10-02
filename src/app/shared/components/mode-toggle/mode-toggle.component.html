@@ -1,0 +1,10 @@
+<mat-button-toggle-group [value]="mode" class="mode-toggle">
+  <mat-button-toggle value="prompted" (click)="toggleMode('prompted')">
+    <mat-icon>list</mat-icon>
+    <span>Prompted</span>
+  </mat-button-toggle>
+  <mat-button-toggle value="fast" (click)="toggleMode('fast')">
+    <mat-icon>flash_on</mat-icon>
+    <span>Fast</span>
+  </mat-button-toggle>
+</mat-button-toggle-group>

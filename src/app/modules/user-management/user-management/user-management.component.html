@@ -1,0 +1,169 @@
+<div class="absolute inset-0 flex min-w-0 flex-col overflow-hidden">
+    <!-- Header -->
+    <div
+        class="bg-default flex flex-0 flex-col p-6 pb-22 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:pb-28 sm:pt-6 dark:bg-transparent"
+    >
+        <div class="min-w-0 flex-1">
+            <!-- Breadcrumbs -->
+            <div>
+                <div class="flex">
+                    <a class="text-secondary -ml-1.5 inline-flex items-center font-medium" [routerLink]="'./..'">
+                        <mat-icon
+                            class="text-secondary icon-size-5"
+                            [svgIcon]="'heroicons_solid:chevron-left'"
+                        ></mat-icon>
+                        <span class="ml-1">Back</span>
+                    </a>
+                </div>
+                <div class="mt-2 hidden flex-wrap items-center font-medium sm:flex">
+                    <div>
+                        <a class="whitespace-nowrap text-primary-500">User Management</a>
+                    </div>
+
+                    <div class="ml-1 flex items-center whitespace-nowrap">
+                        <mat-icon
+                            class="text-secondary icon-size-5"
+                            [svgIcon]="'heroicons_mini:chevron-right'"
+                        ></mat-icon>
+                        <span class="text-secondary ml-1">Manage Users</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Title -->
+            <div class="">
+                <h2 class="truncate text-3xl font-extrabold leading-7 tracking-tight sm:leading-10 md:text-4xl">
+                    Manage Users
+                </h2>
+            </div>
+        </div>
+        <!-- Actions -->
+        <!-- <div class="mt-6 flex shrink-0 items-center sm:ml-4 sm:mt-0">
+            <button mat-stroked-button>
+                <mat-icon
+                    class="icon-size-4"
+                    [svgIcon]="'heroicons_mini:pencil-square'"
+                ></mat-icon>
+                <span class="ml-2">Edit</span>
+            </button>
+            <button class="ml-3" mat-flat-button [color]="'primary'">
+                <mat-icon
+                    class="icon-size-4"
+                    [svgIcon]="'heroicons_mini:link'"
+                ></mat-icon>
+                <span class="ml-2">View</span>
+            </button>
+        </div> -->
+    </div>
+
+    <!-- Main -->
+    <div class="bg-card -mt-24 flex-auto overflow-y-auto rounded-t-2xl p-6 shadow sm:p-10" cdkScrollable>
+        <div class="container">
+            <div class="table-actions">
+                <button mat-raised-button color="primary" (click)="openAddUserForm()" class="add-user-btn">
+                    <mat-icon>person_add</mat-icon>
+                    <span>Add User</span>
+                </button>
+                <button mat-raised-button color="primary" class="add-user-btn" (click)="openFilterDialog()">
+                    <mat-icon>filter_alt</mat-icon> Filter
+                </button>
+            </div>
+            <div class="table-container">
+                <mat-table [dataSource]="dataSource" class="user-table" matSort>
+                    <ng-container matColumnDef="username">
+                        <mat-header-cell *matHeaderCellDef mat-sort-header> Username </mat-header-cell>
+                        <mat-cell *matCellDef="let user">
+                            <span class="active-dot" *ngIf="user.isActive"></span>
+                            <span class="inactive-dot" *ngIf="!user.isActive"></span>
+                            {{ user.username }}
+                        </mat-cell>
+                    </ng-container>
+
+                    <ng-container matColumnDef="email">
+                        <mat-header-cell *matHeaderCellDef mat-sort-header> Email </mat-header-cell>
+                        <mat-cell *matCellDef="let user">
+                            {{ user.email }}
+                        </mat-cell>
+                    </ng-container>
+
+                    <ng-container matColumnDef="firstName">
+                        <mat-header-cell *matHeaderCellDef mat-sort-header> First Name </mat-header-cell>
+                        <mat-cell *matCellDef="let user">
+                            {{ user.firstName }}
+                        </mat-cell>
+                    </ng-container>
+
+                    <ng-container matColumnDef="lastName">
+                        <mat-header-cell *matHeaderCellDef mat-sort-header> Last Name </mat-header-cell>
+                        <mat-cell *matCellDef="let user">
+                            {{ user.lastName }}
+                        </mat-cell>
+                    </ng-container>
+
+                    <ng-container matColumnDef="createdTimestamp">
+                        <mat-header-cell *matHeaderCellDef mat-sort-header> Creation Time </mat-header-cell>
+                        <mat-cell *matCellDef="let user">
+                            {{ formatTimestamp(user.createdTimestamp) }}
+                        </mat-cell>
+                    </ng-container>
+                    <ng-container matColumnDef="status">
+                        <mat-header-cell *matHeaderCellDef mat-sort-header> Status </mat-header-cell>
+                        <mat-cell *matCellDef="let user">
+                            <mat-icon [ngClass]="user.enabled ? 'enabled-icon' : 'disabled-icon'">
+                                {{ user.enabled ? 'check_circle' : 'cancel' }}
+                            </mat-icon>
+                        </mat-cell>
+                    </ng-container>
+                    <ng-container matColumnDef="permissions">
+                        <mat-header-cell *matHeaderCellDef> Permissions </mat-header-cell>
+                        <mat-cell *matCellDef="let user">
+                            <button
+                                mat-icon-button
+                                color="accent"
+                                (click)="openPermissionsDialog(user.id, user.email); $event.stopPropagation()"
+                            >
+                                <mat-icon>lock</mat-icon>
+                            </button>
+                        </mat-cell>
+                    </ng-container>
+
+                    <ng-container matColumnDef="actions">
+                        <mat-header-cell *matHeaderCellDef> Actions </mat-header-cell>
+                        <mat-cell *matCellDef="let user">
+                            <button
+                                mat-icon-button
+                                color="primary"
+                                (click)="viewUserActivities(user.id); $event.stopPropagation()"
+                                matTooltip="View Activities"
+                            >
+                                <mat-icon>history</mat-icon>
+                            </button>
+                            <button
+                                mat-icon-button
+                                color="warn"
+                                (click)="confirmDeleteUser(user); $event.stopPropagation()"
+                            >
+                                <mat-icon>delete</mat-icon>
+                            </button>
+                        </mat-cell>
+                    </ng-container>
+
+                    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+                    <mat-row
+                        *matRowDef="let row; columns: displayedColumns"
+                        class="data-row"
+                        (click)="onRowClick(row)"
+                    ></mat-row>
+                </mat-table>
+
+                <mat-paginator
+                    class="paginator"
+                    [length]="users.length"
+                    [pageSize]="10"
+                    [pageSizeOptions]="[5, 10, 20]"
+                    showFirstLastButtons
+                >
+                </mat-paginator>
+            </div>
+        </div>
+    </div>
+</div>

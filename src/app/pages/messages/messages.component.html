@@ -1,0 +1,187 @@
+<div class="flex min-w-0 flex-auto flex-col">
+  <div class="filter-section w-full flex flex-wrap justify-between items-center gap-4 px-4 py-4 bg-white rounded-lg shadow-sm mb-6">
+
+    <div>
+      <h5>Messages {{ isMT ? 'MT' : 'MX' }}</h5>
+    </div>
+  </div>
+  <message-filter
+    [type]="isMT ? 'MT' : 'MX'"
+    (onFilter)="filterMessages($event)"
+    (clear)="clearFilter()"
+  ></message-filter>
+  <br />
+
+  <div style="display: flex; justify-content: flex-end">
+    <div class="example-button-row">
+      <button
+        style="margin-right: 10px"
+        mat-flat-button
+        [matMenuTriggerFor]="exportMenu"
+      >
+        <mat-icon>download</mat-icon> Export
+      </button>
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item>
+          <mat-icon>visibility</mat-icon>
+          <span>Current view (csv)</span>
+        </button>
+        <button mat-menu-item (click)="openGenerateReport()">
+          <mat-icon>dashboard_customize</mat-icon>
+          <span>Generate report</span>
+        </button>
+      </mat-menu>
+
+      <input
+        type="file"
+        class="file-input"
+        style="display: none"
+        (change)="onFileSelected($event)"
+        #fileUpload
+      />
+      <button
+        mat-flat-button
+        style="margin-right: 10px"
+        (click)="fileUpload.click()"
+      >
+        <mat-icon>add_circle</mat-icon> {{ fileName || 'New messages' }}
+      </button>
+      <button mat-raised-button disabled style="border-radius: 5px">
+        <mat-icon>sync_alt</mat-icon> Parse message (Coming soon)
+      </button>
+    </div>
+  </div>
+
+  <br />
+
+  <!-- @for (filterValue of filtersValue(); track filterValue) {
+      <mat-chip-row
+        (removed)="remove(filterValue)"
+        [editable]="true"
+        [aria-description]="'press enter to edit ' + filterValue"
+      >
+        {{filterValue.name}}
+        <button matChipRemove [attr.aria-label]="'remove ' + filterValue">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </mat-chip-row>
+    } -->
+
+  <div class="mat-elevation-z2" >
+    <table
+      mat-table
+      class="full-width-table"
+      [dataSource]="dataSource"
+      matSort
+      aria-label="Elements"
+    >
+      <ng-container matColumnDef="messageType">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Message type</th>
+        <td mat-cell *matCellDef="let row">{{ row.messageType }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="messageDirection">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+          Message direction
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <!-- Debug info - remove after fixing -->
+     
+          <!-- Incoming message - green left arrow -->
+          <div *ngIf="row.isInput == true">
+            <mat-icon
+              style="color: green"
+              fontIcon="arrow_back"
+              title="Incoming"
+            ></mat-icon>
+            <span style="font-size: 10px; color: green;">IN</span>
+          </div>
+
+          <!-- Outgoing message - red right arrow -->
+          <div *ngIf="row.isOutput == true">
+            <mat-icon
+              style="color: red"
+              fontIcon="arrow_forward"
+              title="Outgoing"
+            ></mat-icon>
+            <span style="font-size: 10px; color: red;">OUT</span>
+          </div>
+
+          <!-- No direction specified -->
+          <div *ngIf="row.isInput != true && row.isOutput != true">
+            <span style="color: #999;">-</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="sender">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Sender</th>
+        <td mat-cell *matCellDef="let row">{{ row.sender }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="receiver">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Receiver</th>
+        <td mat-cell *matCellDef="let row">{{ row.receiver }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Amount</th>
+        <td mat-cell *matCellDef="let row">{{ row.amount }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="currency">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>currency</th>
+        <td mat-cell *matCellDef="let row">{{ row.currency }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+        <td mat-cell *matCellDef="let row">{{ row.valueDate }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Action</th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-icon-button [matMenuTriggerFor]="messageActionMenu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #messageActionMenu="matMenu">
+            <button
+              *ngIf="isMT"
+              [routerLink]="['/message', 'MT', row.id]"
+              mat-menu-item
+            >
+              <mat-icon>visibility</mat-icon>
+              <span>View details</span>
+            </button>
+            <button
+              *ngIf="isMX"
+              [routerLink]="['/message', 'MX', row.id]"
+              mat-menu-item
+            >
+              <mat-icon>visibility</mat-icon>
+              <span>View details</span>
+            </button>
+            <button (click)="downloadPdfById(row.id)" mat-menu-item>
+              <mat-icon>picture_as_pdf</mat-icon>
+              <span>Download PDF</span>
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    <mat-paginator
+      #paginator
+      [length]="dataSource.data.length"
+      [pageIndex]="0"
+      [pageSize]="1000"
+      [pageSizeOptions]="[5, 10, 20, 1000]"
+      aria-label="Select page"
+    >
+    </mat-paginator>
+  </div>
+</div>

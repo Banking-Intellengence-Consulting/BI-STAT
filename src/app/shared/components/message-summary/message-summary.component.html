@@ -1,0 +1,74 @@
+<mat-card>
+    <mat-card-content>
+        <div class="summary-content" *ngIf="message">
+            <div class="message-details">
+                <h3>Message Details</h3>
+                <div class="details-grid">
+                    <div class="detail-row">
+                        <div class="detail-label">Message Type:</div>
+                        <div class="detail-value">
+                            {{ message.header.messageType }}
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <div class="detail-label">Reference:</div>
+                        <div class="detail-value">
+                            {{ message.header.uetr || 'N/A' }}
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <div class="detail-label">Sender:</div>
+                        <div class="detail-value">
+                            {{ message.header.sender }}
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <div class="detail-label">Receiver:</div>
+                        <div class="detail-value">
+                            {{ message.header.receiver }}
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <div class="detail-label">Priority:</div>
+                        <div class="detail-value">
+                            {{ message.header.priority }}
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <div class="detail-label">Status:</div>
+                        <div class="detail-value">
+                            <mat-chip
+                                [ngClass]="{
+                                    'pending-chip':
+                                        message.status === 'PENDING',
+                                    'approved-chip':
+                                        message.status === 'APPROVED',
+                                    'rejected-chip':
+                                        message.status === 'REJECTED',
+                                }"
+                            >
+                                {{ formatStatus(message.status) }}
+                            </mat-chip>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="message-content">
+                <div class="content-header">
+                    <h3>Message Content</h3>
+                    <button mat-stroked-button (click)="copyToClipboard()">
+                        <mat-icon>content_copy</mat-icon>
+                        Copy
+                    </button>
+                </div>
+                <pre class="formatted-message">{{ formattedMessage }}</pre>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>

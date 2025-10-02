@@ -1,0 +1,97 @@
+.summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .message-details {
+    h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+
+      @media (max-width: 768px) {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-row {
+        display: flex;
+
+        .detail-label {
+          font-weight: 500;
+          min-width: 100px;
+          margin-right: 16px;
+        }
+
+        .detail-value {
+          flex: 1;
+
+          .draft-chip {
+            background-color: rgba(0, 0, 0, 0.1);
+            color: rgba(0, 0, 0, 0.6);
+          }
+
+          .validated-chip {
+            background-color: #ff9800;
+            color: white;
+          }
+
+          .ready-chip {
+            background-color: #4caf50;
+            color: white;
+          }
+
+          .sent-chip {
+            background-color: #2196f3;
+            color: white;
+          }
+
+          .pending-chip {
+            background-color: #ffd740;
+            color: rgba(0, 0, 0, 0.87);
+          }
+
+          .approved-chip {
+            background-color: #4caf50;
+            color: white;
+          }
+
+          .rejected-chip {
+            background-color: #f44336;
+            color: white;
+          }
+        }
+      }
+    }
+  }
+
+  .message-content {
+    h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .formatted-message {
+      background-color: rgba(0, 0, 0, 0.04);
+      padding: 16px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+  }
+}

@@ -1,0 +1,722 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    fixedInViewport
+    [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
+    [mode]="(isHandset$ | async) ? 'over' : 'side'"
+    [opened]="(isHandset$ | async) === false"
+  >
+    <mat-toolbar>
+      <span>
+        <img
+          [src]="getCurrentLogo()"
+          style="
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          "
+          [alt]="getCurrentLogoAlt()"
+        />
+      </span>
+    </mat-toolbar>
+    <mat-nav-list>
+      <div class="menu-item">
+        <button
+          mat-menu-item
+          routerLink="/dashboard"
+          [disabled]="!isModuleEnabled('Home') && !isFeatureUnlocked('Home')"
+        >
+          <div class="menu-item-content">
+            <mat-icon
+              aria-hidden="false"
+              aria-label="Home"
+              fontIcon="home"
+            ></mat-icon>
+            <mat-icon
+              *ngIf="!isModuleEnabled('Home') && !isFeatureUnlocked('Home')"
+              fontIcon="lock"
+            ></mat-icon>
+            <span>Home</span>
+          </div>
+        </button>
+        <mat-icon
+          *ngIf="
+            !isFeatureUnlocked('Home') &&
+            !isModuleEnabled('Home') &&
+            isCreatedByAdmin() &&
+            isActivated
+          "
+          fontIcon="lock_open"
+          class="unlock-icon"
+          (click)="requestUnlock('Home')"
+          aria-label="Unlock Home"
+        ></mat-icon>
+      </div>
+      <mat-expansion-panel [class.mat-elevation-z0]="true">
+        <mat-expansion-panel-header>
+          <mat-panel-title mat-menu-item style="padding: 0">
+            <mat-icon fontIcon="article"></mat-icon>
+            Message Processing
+            <mat-icon
+              *ngIf="
+                !isModuleEnabled('Message Processing') &&
+                !isFeatureUnlocked('Message Processing')
+              "
+              fontIcon="lock"
+            ></mat-icon>
+          </mat-panel-title>
+          <mat-icon
+            *ngIf="
+              !isFeatureUnlocked('Message Processing') &&
+              !isModuleEnabled('Message Processing') &&
+              isCreatedByAdmin() &&
+              isActivated
+            "
+            fontIcon="lock_open"
+            class="unlock-icon"
+            (click)="requestUnlock('Message Processing')"
+          ></mat-icon>
+        </mat-expansion-panel-header>
+      
+        <!-- MT Submenu -->
+        <mat-expansion-panel [class.mat-elevation-z0]="true">
+          <mat-expansion-panel-header>
+            <mat-panel-title>MT</mat-panel-title>
+          </mat-expansion-panel-header>
+          <button
+            mat-menu-item
+            (click)="navigateToCreateMessage()"
+            [disabled]="
+              !isModuleEnabled('Message Processing') &&
+              !isFeatureUnlocked('Message Processing')
+            "
+          >
+            <mat-icon fontIcon="add_circle_outline"></mat-icon>
+            <span>Create MT Message</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="navigateToModifyMessage()"
+            [disabled]="
+              !isModuleEnabled('Message Processing') &&
+              !isFeatureUnlocked('Message Processing')
+            "
+          >
+            <mat-icon fontIcon="edit"></mat-icon>
+            <span>Modify MT Message</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="navigateToApprovalCenter()"
+            [disabled]="
+              !isModuleEnabled('Message Processing') &&
+              !isFeatureUnlocked('Message Processing')
+            "
+          >
+            <mat-icon fontIcon="check_circle_outline"></mat-icon>
+            <span>Approval Center (MT)</span>
+          </button>
+        </mat-expansion-panel>
+      
+        <!-- MX Submenu -->
+        <mat-expansion-panel [class.mat-elevation-z0]="true">
+          <mat-expansion-panel-header>
+            <mat-panel-title>MX</mat-panel-title>
+          </mat-expansion-panel-header>
+          <button
+            mat-menu-item
+            routerLink="/mx-message"
+            [disabled]="
+              !isModuleEnabled('Message Processing') &&
+              !isFeatureUnlocked('Message Processing')
+            "
+          >
+            <mat-icon fontIcon="add_circle_outline"></mat-icon>
+            <span>Create MX Message</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="navigateToModifyMessage()"
+            [disabled]="
+              !isModuleEnabled('Message Processing') &&
+              !isFeatureUnlocked('Message Processing')
+            "
+          >
+            <mat-icon fontIcon="edit"></mat-icon>
+            <span>Modify MX Message</span>
+          </button>
+          <button
+            mat-menu-item
+            (click)="navigateToApprovalCenter()"
+            [disabled]="
+              !isModuleEnabled('Message Processing') &&
+              !isFeatureUnlocked('Message Processing')
+            "
+          >
+            <mat-icon fontIcon="check_circle_outline"></mat-icon>
+            <span>Approval Center (MX)</span>
+          </button>
+        </mat-expansion-panel>
+      </mat-expansion-panel>
+      
+              
+          <mat-expansion-panel *ngIf="isAdmin" [class.mat-elevation-z0]="true">
+            <mat-expansion-panel-header>
+              <mat-panel-title
+                mat-menu-item
+                style="padding: 0"
+                [disabled]="
+                  !isModuleEnabled('Directory') && !isFeatureUnlocked('Directory')
+                "
+              >
+                <mat-icon
+                  aria-hidden="false"
+                  aria-label="Directory"
+                  fontIcon="create_new_folder"
+                ></mat-icon>
+                Directory
+                <mat-icon
+                  *ngIf="
+                    !isModuleEnabled('Directory') && !isFeatureUnlocked('Directory')
+                  "
+                  fontIcon="lock"
+                ></mat-icon>
+              </mat-panel-title>
+              <mat-icon
+                *ngIf="
+                  !isFeatureUnlocked('Directory') &&
+                  !isModuleEnabled('Directory') &&
+                  isCreatedByAdmin() &&
+                  isActivated
+                "
+                fontIcon="lock_open"
+                class="unlock-icon"
+                (click)="requestUnlock('Directory')"
+                aria-label="Unlock Directory"
+              ></mat-icon>
+            </mat-expansion-panel-header>
+          
+            <!-- MT Menu -->
+            <mat-expansion-panel [class.mat-elevation-z0]="true">
+              <mat-expansion-panel-header>
+                <mat-panel-title>MT</mat-panel-title>
+              </mat-expansion-panel-header>
+              <button
+                mat-menu-item
+                routerLink="/directory"
+                [disabled]="
+                  !isModuleEnabled('Directory') && !isFeatureUnlocked('Directory')
+                "
+              >
+                <span>Received MT</span>
+              </button>
+              <button
+                mat-menu-item
+                routerLink="/mt-converted-directory"
+                [disabled]="
+                  !isModuleEnabled('Directory') && !isFeatureUnlocked('Directory')
+                "
+              >
+                <span>Converted R MT</span>
+              </button>
+              <button
+              mat-menu-item
+              routerLink="/sent-mt-directory"
+              [disabled]="
+                !isModuleEnabled('Directory') && !isFeatureUnlocked('Directory')
+              "
+            >
+              <span>Sent MT</span>
+            </button>
+              <button
+                mat-menu-item
+                routerLink="/mt-nak-directory"
+                [disabled]="
+                  !isModuleEnabled('Directory') && !isFeatureUnlocked('Directory')
+                "
+              >
+                <span>NAK MT</span>
+              </button>
+            </mat-expansion-panel>
+          
+            <!-- MX Menu -->
+            <mat-expansion-panel [class.mat-elevation-z0]="true">
+              <mat-expansion-panel-header>
+                <mat-panel-title>MX</mat-panel-title>
+              </mat-expansion-panel-header>
+              <button
+                mat-menu-item
+                routerLink=""
+                [disabled]="
+                  !isModuleEnabled('Directory') && !isFeatureUnlocked('Directory')
+                "
+              >
+                <span>Received MX </span>
+              </button>
+              <button
+                mat-menu-item
+                routerLink=""
+                [disabled]="
+                  !isModuleEnabled('Directory') && !isFeatureUnlocked('Directory')
+                "
+              >
+                <span>Sent MX</span>
+              </button>
+            </mat-expansion-panel>
+          </mat-expansion-panel>
+        
+     
+
+      <!-- <button routerLink="/messages" mat-menu-item>
+        <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="mail"></mat-icon>
+        <span>Messages</span>
+      </button> -->
+
+     <!-- <mat-expansion-panel [class.mat-elevation-z0]="true">
+        <mat-expansion-panel-header>
+          <mat-panel-title
+            mat-menu-item
+            style="padding: 0"
+            [disabled]="
+              !isModuleEnabled('Messages') && !isFeatureUnlocked('Messages')
+            "
+          >
+            <mat-icon
+              aria-hidden="false"
+              aria-label="Messages"
+              fontIcon="mail"
+            ></mat-icon>
+            Messages
+            <mat-icon
+              *ngIf="
+                !isModuleEnabled('Messages') && !isFeatureUnlocked('Messages')
+              "
+              fontIcon="lock"
+            ></mat-icon>
+          </mat-panel-title>
+          <mat-icon
+            *ngIf="
+              !isFeatureUnlocked('Messages') &&
+              !isModuleEnabled('Messages') &&
+              isCreatedByAdmin() &&
+              isActivated
+            "
+            fontIcon="lock_open"
+            class="unlock-icon"
+            (click)="requestUnlock('Messages')"
+            aria-label="Unlock Home"
+          ></mat-icon>
+        </mat-expansion-panel-header>
+        <button
+          routerLink="/messages/mt"
+          mat-menu-item
+          [disabled]="
+            !isModuleEnabled('Messages') && !isFeatureUnlocked('Message')
+          "
+        >
+          <span>MT</span>
+        </button>
+        <button
+          routerLink="/messages/mx"
+          mat-menu-item
+          [disabled]="
+            !isModuleEnabled('Messages') && !isFeatureUnlocked('Message')
+          "
+        >
+          <span>MX</span>
+        </button>
+      </mat-expansion-panel>-->
+      <div class="menu-item">
+        <mat-expansion-panel [class.mat-elevation-z0]="true">
+          <mat-expansion-panel-header>
+            <mat-panel-title
+              mat-menu-item
+              style="padding: 0"
+              [disabled]="
+                !isModuleEnabled('Reporting') && !isFeatureUnlocked('Reporting')
+              "
+            >
+              <mat-icon
+                aria-hidden="false"
+                aria-label="Reporting"
+                fontIcon="dashboard"
+              ></mat-icon>
+              Reporting
+              <mat-icon
+                *ngIf="
+                  !isModuleEnabled('Reporting') &&
+                  !isFeatureUnlocked('Reporting')
+                "
+                fontIcon="lock"
+              ></mat-icon>
+            </mat-panel-title>
+            <mat-icon
+              *ngIf="
+                !isFeatureUnlocked('Reporting') &&
+                !isModuleEnabled('Reporting') &&
+                isCreatedByAdmin() &&
+                isActivated
+              "
+              fontIcon="lock_open"
+              class="unlockk-icon"
+              (click)="requestUnlock('Reporting')"
+              aria-label="Unlock Home"
+            ></mat-icon>
+          </mat-expansion-panel-header>
+          <button
+            (click)="
+              checkPermissionAndNavigate(
+                'Reporting',
+                '/reporting/financial-institution-transfers'
+              )
+            "
+            mat-menu-item
+            [disabled]="
+              !isModuleEnabled('Reporting') && !isFeatureUnlocked('Reporting')
+            "
+          >
+            <span>Financial institution transfers</span>
+          </button>
+
+          <button
+            (click)="
+              checkPermissionAndNavigate(
+                'Reporting',
+                '/reporting/foreign-exchange'
+              )
+            "
+            mat-menu-item
+            [disabled]="
+              !isModuleEnabled('Reporting') && !isFeatureUnlocked('Reporting')
+            "
+          >
+            <span> Foreign exchange</span>
+          </button>
+          <button
+            (click)="
+              checkPermissionAndNavigate(
+                'Reporting',
+                '/reporting/fixed-loan-deposit'
+              )
+            "
+            mat-menu-item
+            [disabled]="
+              !isModuleEnabled('Reporting') && !isFeatureUnlocked('Reporting')
+            "
+          >
+            <span> Fixed loan and Deposit confirmation</span>
+          </button>
+          <button
+            (click)="
+              checkPermissionAndNavigate(
+                'Reporting',
+                '/reporting/letter-of-credit'
+              )
+            "
+            mat-menu-item
+            [disabled]="
+              !isModuleEnabled('Reporting') && !isFeatureUnlocked('Reporting')
+            "
+          >
+            <span> Letter of credit</span>
+          </button>
+        </mat-expansion-panel>
+      </div>
+      <div class="menu-item">
+        <button
+          mat-menu-item
+          [disabled]="
+            !isModuleEnabled('Translations') &&
+            !isFeatureUnlocked('Translations')
+          "
+          routerLink="/translations"
+        >
+          <mat-icon
+            aria-hidden="false"
+            aria-label="Translations"
+            fontIcon="sync_alt"
+          ></mat-icon>
+          <span>Translations</span>
+          <mat-icon
+            *ngIf="
+              !isModuleEnabled('Translations') &&
+              !isFeatureUnlocked('Translations')
+            "
+            fontIcon="lock"
+          ></mat-icon>
+        </button>
+        <mat-icon
+          *ngIf="
+            !isFeatureUnlocked('Translations') &&
+            !isModuleEnabled('Translations') &&
+            isCreatedByAdmin() &&
+            isActivated
+          "
+          fontIcon="lock_open"
+          class="unlock-icon"
+          (click)="requestUnlock('Translations')"
+          aria-label="Unlock Home"
+        >
+        </mat-icon>
+      </div>
+      
+      <div class="menu-item">
+        <button
+          mat-menu-item
+          [disabled]="
+            !isModuleEnabled('Audit Logs') && !isFeatureUnlocked('Audit Logs')
+          "
+          (click)="checkPermissionAndNavigate('Audit logs', '/logs-activity')"
+        >
+          <mat-icon
+            aria-hidden="false"
+            aria-label="Audit Logs"
+            fontIcon="history"
+          ></mat-icon>
+          <span>Audit Logs</span>
+          <mat-icon
+            *ngIf="
+              !isModuleEnabled('Audit Logs') && !isFeatureUnlocked('Audit Logs')
+            "
+            fontIcon="lock"
+          ></mat-icon>
+        </button>
+        <mat-icon
+          *ngIf="
+            !isFeatureUnlocked('Audit Logs') &&
+            !isModuleEnabled('Audit Logs') &&
+            isCreatedByAdmin() &&
+            isActivated
+          "
+          fontIcon="lock_open"
+          class="unlock-icon"
+          (click)="requestUnlock('Audit Logs')"
+          aria-label="Unlock Home"
+        ></mat-icon>
+      </div>
+      <div class="menu-item">
+        <mat-expansion-panel *ngIf="isAdmin" [class.mat-elevation-z0]="true">
+          <mat-expansion-panel-header>
+            <mat-panel-title
+              mat-menu-item
+              style="padding: 0"
+              [disabled]="
+                !isModuleEnabled('User Management') &&
+                !isFeatureUnlocked('User Management')
+              "
+            >
+              <mat-icon
+                aria-hidden="false"
+                aria-label="User Management"
+                fontIcon="manage_accounts"
+              ></mat-icon>
+              User Management
+              <mat-icon
+                *ngIf="
+                  !isModuleEnabled('User Management') &&
+                  !isFeatureUnlocked('User Management')
+                "
+                fontIcon="lock"
+              ></mat-icon>
+            </mat-panel-title>
+            <mat-icon
+              *ngIf="
+                !isFeatureUnlocked('User Management') &&
+                !isModuleEnabled('User Management') &&
+                isCreatedByAdmin() &&
+                isActivated
+              "
+              fontIcon="lock_open"
+              class="unlockk-icon"
+              (click)="requestUnlock('User Management')"
+              aria-label="Unlock Home"
+            ></mat-icon>
+          </mat-expansion-panel-header>
+          <button
+            mat-menu-item
+            routerLink="/user-management"
+            [disabled]="
+              !isModuleEnabled('User Management') &&
+              !isFeatureUnlocked('User Management')
+            "
+          >
+            <span>Manage users</span>
+          </button>
+          <button
+            mat-menu-item
+            routerLink="/user-approval"
+            [disabled]="
+              !isModuleEnabled('User Management') &&
+              !isFeatureUnlocked('User Management')
+            "
+          >
+            <span>Approve users</span>
+          </button>
+          <button
+            mat-menu-item
+            routerLink="/permission-approval"
+            [disabled]="
+              !isModuleEnabled('User Management') &&
+              !isFeatureUnlocked('User Management')
+            "
+          >
+            <span>Approve permissions</span>
+          </button>
+        </mat-expansion-panel>
+      </div>
+      
+      <div class="menu-item">
+        <!--<button
+          mat-menu-item
+          (click)="
+            checkPermissionAndNavigate('Message Creation', '/mt-message')
+          "
+          [disabled]="
+            !isModuleEnabled('MessageCreation') &&
+            !isFeatureUnlocked('MessageCreation')
+          "
+        >
+          <mat-icon
+            aria-hidden="false"
+            aria-label="Message Creation"
+            fontIcon="message"
+          ></mat-icon>
+          <span>Message Creation</span>
+          <mat-icon
+            *ngIf="
+              !isModuleEnabled('MessageCreation') &&
+              !isFeatureUnlocked('MessageCreation')
+            "
+            fontIcon="lock"
+          ></mat-icon>
+        </button>-->
+        <mat-icon
+          *ngIf="
+            !isFeatureUnlocked('MessageCreation') &&
+            !isModuleEnabled('MessageCreation') &&
+            isCreatedByAdmin() &&
+            isActivated
+          "
+          fontIcon="lock_open"
+          class="unlock-icon"
+          (click)="requestUnlock('MessageCreation')"
+          aria-label="Unlock Home"
+        ></mat-icon>
+      </div>
+      <div class="menu-item">
+        <button
+          mat-menu-item
+          routerLink="/settings"
+          [disabled]="
+            !isModuleEnabled('Settings') && !isFeatureUnlocked('Settings')
+          "
+        >
+          <mat-icon
+            aria-hidden="false"
+            aria-label="Settings"
+            fontIcon="settings"
+          ></mat-icon>
+          <span>Settings</span>
+          <mat-icon
+            *ngIf="
+              !isModuleEnabled('Settings') && !isFeatureUnlocked('Settings')
+            "
+            fontIcon="lock"
+          ></mat-icon>
+        </button>
+        <mat-icon
+          *ngIf="
+            !isFeatureUnlocked('Settings') &&
+            !isModuleEnabled('Settings') &&
+            isCreatedByAdmin() &&
+            isActivated
+          "
+          fontIcon="lock_open"
+          class="unlock-icon"
+          (click)="requestUnlock('Settings')"
+          aria-label="Unlock Home"
+        ></mat-icon>
+      </div>
+      <button routerLink="/sign-in" mat-menu-item style="" (click)="logout()">
+        <mat-icon
+          aria-hidden="false"
+          aria-label="Example home icon"
+          fontIcon="logout"
+        ></mat-icon>
+        <span>Logout</span>
+      </button>
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <mat-toolbar color="primary" class="drop-shadow-3 highest-z-index">
+      <button
+        mat-icon-button
+        (click)="toggleDrawer()"
+        aria-label="Toggle navigation"
+      >
+        <mat-icon>{{
+          drawer.opened ? 'arrow_back' : 'arrow_forward'
+        }}</mat-icon>
+      </button>
+      <div class="user-info highest-z-index">
+        <mat-icon class="icon package-icon">check_circle</mat-icon>
+        <p>Package Type: {{ packageType }}</p>
+
+        <mat-icon class="icon date-icon">event</mat-icon>
+        <p>Validation Date: {{ validUntil }}</p>
+
+        <mat-icon class="icon timer-icon" *ngIf="validUntil">timer</mat-icon>
+        <p *ngIf="validUntil">Days Left: {{ daysLeft }}</p>
+      </div>
+
+      @if (isHandset$ | async) {
+        <button
+          type="button"
+          aria-label="Toggle sidenav"
+          mat-icon-button
+          (click)="drawer.toggle()"
+        >
+          <mat-icon aria-label="Side nav toggle icon">menu</mat-icon>
+        </button>
+      }
+      <!-- <span><img src="assets/swift.png" style="height: 40px;" alt=""></span> -->
+      <div
+        style="
+          display: flex;
+          align-items: flex-end;
+          justify-content: flex-end;
+          flex-direction: row;
+          flex-grow: 1;
+        "
+      >
+        <div matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Action</th>
+          <button mat-icon-button [matMenuTriggerFor]="topNavBarActionMenu">
+            <mat-icon>account_circle</mat-icon>
+          </button>
+          <mat-menu #topNavBarActionMenu="matMenu">
+            <button mat-menu-item (click)="accountManagement()">
+              <mat-icon>settings</mat-icon>
+              <span>Account details</span>
+            </button>
+          </mat-menu>
+        </div>
+        <div class="notification-container">
+          <div class="icon-wrapper" (click)="toggleNotifications()">
+            <mat-icon class="notification-icon">notifications</mat-icon>
+            <span class="badge">{{ notifications_number }}</span>
+          </div>
+
+          <div *ngIf="showNotifications" class="notification-dropdown">
+            <app-notification></app-notification>
+          </div>
+        </div>
+      </div>
+    </mat-toolbar>
+    <div class="ibwise-content">
+      <ng-content><!-- Add Content Here --></ng-content>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

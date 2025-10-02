@@ -1,0 +1,116 @@
+<h2 mat-dialog-title>Generate report</h2>
+<mat-dialog-content class="mat-typography" style="margin-bottom: 30px">
+  <div style="display: flex; flex-direction: column; gap: 30px">
+    <!-- <div class="params">
+      <section class="example-section" [formGroup]="selectedExpression">
+        <p>Select your expression:</p>
+        <mat-checkbox formControlName="getFieldValue">Get field value</mat-checkbox><br>
+        <mat-checkbox formControlName="sum">Sum(Amount)</mat-checkbox><br>
+        <mat-checkbox formControlName="count">Count rows</mat-checkbox>
+      </section>
+    </div> -->
+    <div class="params">
+      <section class="example-section" [formGroup]="selectedFields">
+        <p>Select Column:</p>
+        <div style="display: flex; flex-direction: row; flex-wrap: wrap">
+          <mat-checkbox formControlName="messageType"
+            >Message type</mat-checkbox
+          >
+          <mat-checkbox formControlName="messageDirection"
+            >Message direction</mat-checkbox
+          >
+          <mat-checkbox formControlName="sender">Sender</mat-checkbox>
+          <mat-checkbox formControlName="receiver">Receiver</mat-checkbox>
+          <mat-checkbox formControlName="amount">Amount</mat-checkbox>
+          <mat-checkbox formControlName="currency">Currency</mat-checkbox>
+          <mat-checkbox formControlName="uetr">Uetr</mat-checkbox>
+          <mat-checkbox formControlName="correspondantInstutition"
+            >Correspondant Instutition</mat-checkbox
+          >
+          <mat-checkbox formControlName="correspondantCountry"
+            >Correspondant Country</mat-checkbox
+          >
+          <!-- <mat-checkbox formControlName="country">Country</mat-checkbox> -->
+        </div>
+      </section>
+    </div>
+
+    <!-- <div class="params">
+      @if (selectedFields.get('messageType')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Message Type</mat-label>
+        <mat-select [formControl]="messageTypeControl" multiple>
+          <mat-option>All</mat-option>
+          @for (group of messageTypes; track group) {
+          <mat-optgroup [label]="group.name" [disabled]="group.disabled">
+            @for (messageType of group.messageType; track messageType) {
+            <mat-option [value]="messageType.value">{{
+              messageType.viewValue
+            }}</mat-option>
+            }
+          </mat-optgroup>
+          }
+        </mat-select>
+      </mat-form-field>
+      } @if (selectedFields.get('messageDirection')?.value) {
+      <mat-radio-group aria-label="By message direction">
+        <p>By message direction</p>
+        <mat-radio-button value="All" checked="true">All</mat-radio-button>
+        <mat-radio-button value="I">I</mat-radio-button>
+        <mat-radio-button value="O">O</mat-radio-button>
+      </mat-radio-group>
+      } @if (selectedFields.get('sender')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Sender</mat-label>
+        <input matInput />
+      </mat-form-field>
+      } @if (selectedFields.get('receiver')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Receiver</mat-label>
+        <input matInput />
+      </mat-form-field>
+      } @if (selectedFields.get('amount')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Amount</mat-label>
+        <input matInput />
+      </mat-form-field>
+      } @if (selectedFields.get('currency')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Currency</mat-label>
+        <input matInput />
+      </mat-form-field>
+      } @if (selectedFields.get('uetr')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Uetr</mat-label>
+        <input matInput />
+      </mat-form-field>
+      } @if (selectedFields.get('correspondantInstutition')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Correspondant Instutition</mat-label>
+        <input matInput />
+      </mat-form-field>
+      } @if (selectedFields.get('correspondantCountry')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Correspondant Country</mat-label>
+        <input matInput />
+      </mat-form-field>
+      } @if (selectedFields.get('country')?.value) {
+      <mat-form-field appearance="outline">
+        <mat-label>Country</mat-label>
+        <input matInput />
+      </mat-form-field>
+      }
+    </div> -->
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button
+    mat-button
+    [mat-dialog-close]="true"
+    cdkFocusInitial
+    (click)="generateMtPdf()"
+  >
+    Generate
+  </button>
+</mat-dialog-actions>

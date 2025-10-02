@@ -1,0 +1,1998 @@
+<ng-container *ngIf="!isLoading; else loadingSkeleton">
+    <mat-card>
+        <!-- <mat-card-header>
+            <mat-card-title>Message Body</mat-card-title>
+            <mat-card-subtitle>
+                {{ mode === 'readonly' ? 'View' : 'Enter' }} the details for
+                your {{ messageType }} message
+            </mat-card-subtitle>
+        </mat-card-header> -->
+
+        <mat-card-content>
+            <form [formGroup]="bodyForm" class="body-form">
+                <div class="form-fields scrollable-container">
+                    <!-- Sequences Section -->
+                    <ng-container *ngIf="Object.keys(sequences).length > 0">
+                        <div class="mb-6 space-y-6">
+                            <ng-container *ngFor="let sequenceName of Object.keys(sequences)">
+                                <div
+                                    class="overflow-hidden rounded-lg border border-gray-200 bg-gray-50 shadow-sm transition-shadow hover:shadow-md"
+                                >
+                                    <div
+                                        class="flex items-center justify-between border-b border-gray-200 bg-gray-100 px-4 py-3"
+                                    >
+                                        <h5 class="m-0 font-semibold text-gray-800">{{ sequenceName }}</h5>
+                                        <button
+                                            mat-button
+                                            color="primary"
+                                            class="min-w-[36px] p-0 leading-[36px]"
+                                            (click)="addSequence(sequenceName)"
+                                            *ngIf="
+                                                mode !== 'readonly' &&
+                                                (getMaxOccurs(sequenceName) === 'unbounded' ||
+                                                    sequences[sequenceName]!.length <
+                                                        parseInt(getMaxOccurs(sequenceName)))
+                                            "
+                                        >
+                                            <mat-icon>add</mat-icon>
+                                        </button>
+                                    </div>
+
+                                    <div
+                                        *ngFor="let instance of sequences[sequenceName]"
+                                        class="mb-4 overflow-hidden rounded-md border border-gray-200 bg-white transition duration-300 hover:border-gray-400"
+                                    >
+                                        <div
+                                            class="flex cursor-pointer items-center justify-between bg-gray-50 px-4 py-3 transition-colors hover:bg-gray-100"
+                                            (click)="toggleSequence(sequenceName, instance.id)"
+                                        >
+                                            <div class="flex items-center gap-2">
+                                                <mat-icon
+                                                    class="transform transition-transform duration-300"
+                                                    [ngClass]="{
+                                                        'rotate-180': isSequenceExpanded(sequenceName, instance.id),
+                                                    }"
+                                                >
+                                                    {{
+                                                        isSequenceExpanded(sequenceName, instance.id)
+                                                            ? 'expand_less'
+                                                            : 'expand_more'
+                                                    }}
+                                                </mat-icon>
+                                                <span class="font-medium">
+                                                    {{ sequenceName }} - {{ instance.sequenceDescription }}
+                                                    {{ sequences[sequenceName].indexOf(instance) + 1 }}
+                                                </span>
+                                            </div>
+                                            <button
+                                                mat-icon-button
+                                                color="warn"
+                                                *ngIf="sequences[sequenceName].length > 1 && mode !== 'readonly'"
+                                                (click)="
+                                                    removeSequence(sequenceName, instance.id); $event.stopPropagation()
+                                                "
+                                                class="min-w-[36px] p-0 leading-[36px]"
+                                            >
+                                                <mat-icon>delete</mat-icon>
+                                            </button>
+                                        </div>
+
+                                        <div
+                                            class="overflow-visible px-4 py-4"
+                                            [ngClass]="{ hidden: !isSequenceExpanded(sequenceName, instance.id) }"
+                                            [formGroupName]="sequenceName + '_' + instance.id"
+                                        >
+                                            <div
+                                                *ngFor="let field of instance.fields"
+                                                class="border-b border-gray-100 px-4 py-2 last:border-b-0"
+                                            >
+                                                <div class="sequence-field-content">
+                                                    <!-- Regular field without sous_description -->
+                                                    <ng-container
+                                                        *ngIf="
+                                                            !field.sous_description || field.sous_description === 'Code'
+                                                        "
+                                                    >
+                                                        <div
+                                                            [class.required-field-container]="field?.minOccurs === '1'"
+                                                        >
+                                                            <mat-form-field
+                                                                appearance="outline"
+                                                                class="full-width"
+                                                                [class.readonly-field]="mode === 'readonly'"
+                                                            >
+                                                                <mat-label
+                                                                    [ngClass]="{
+                                                                        'required-field-label':
+                                                                            field?.minOccurs === '1',
+                                                                    }"
+                                                                >
+                                                                    <span
+                                                                        *ngIf="field?.minOccurs === '1'"
+                                                                        class="required-indicator"
+                                                                        >[Required]</span
+                                                                    >
+                                                                    {{ field.description }}
+                                                                    <span *ngIf="field.name"> ({{ field.name }})</span>
+                                                                </mat-label>
+
+                                                                <!-- Select field -->
+                                                                <ng-container *ngIf="field.type === 'select'">
+                                                                    <mat-select
+                                                                        [formControlName]="field.name"
+                                                                        [placeholder]="field.description"
+                                                                        (selectionChange)="
+                                                                            onFieldSelect(field, $event.value)
+                                                                        "
+                                                                    >
+                                                                        <ng-container *ngIf="field.options">
+                                                                            <mat-option
+                                                                                *ngFor="let option of field.options"
+                                                                                [value]="option.code"
+                                                                            >
+                                                                                {{
+                                                                                    option.code === ''
+                                                                                        ? 'None'
+                                                                                        : option.code +
+                                                                                          ' - ' +
+                                                                                          option.description
+                                                                                }}
+                                                                            </mat-option>
+                                                                        </ng-container>
+                                                                        <ng-container *ngIf="field.fields">
+                                                                            <mat-option
+                                                                                *ngFor="let subfield of field.fields"
+                                                                                [value]="subfield.name"
+                                                                            >
+                                                                                {{ subfield.name }} -
+                                                                                {{ subfield.description }}
+                                                                            </mat-option>
+                                                                        </ng-container>
+                                                                    </mat-select>
+                                                                </ng-container>
+
+                                                                <!-- Default text input -->
+                                                                <ng-container *ngIf="field.type !== 'select'">
+                                                                    <input
+                                                                        matInput
+                                                                        [formControlName]="field.name"
+                                                                        [placeholder]="field.sous_description || ''"
+                                                                        [readonly]="mode === 'readonly'"
+                                                                    />
+                                                                </ng-container>
+
+                                                                <!-- Single combined hint -->
+                                                                <mat-hint *ngIf="field.constraints?.finFormat">
+                                                                    {{
+                                                                        field.constraints?.finFormat
+                                                                            ? 'Format: ' + field.constraints.finFormat
+                                                                            : ''
+                                                                    }}
+                                                                </mat-hint>
+
+                                                                <!-- Error messages -->
+                                                                <mat-error
+                                                                    *ngIf="
+                                                                        hasError(
+                                                                            sequenceName +
+                                                                                '_' +
+                                                                                instance.id +
+                                                                                '.' +
+                                                                                field.name,
+                                                                            'pattern'
+                                                                        )
+                                                                    "
+                                                                >
+                                                                    {{
+                                                                        getFormatErrorMessage(
+                                                                            field.constraints?.finFormat!
+                                                                        )
+                                                                    }}
+                                                                </mat-error>
+                                                                <mat-error
+                                                                    *ngIf="
+                                                                        hasError(
+                                                                            sequenceName +
+                                                                                '_' +
+                                                                                instance.id +
+                                                                                '.' +
+                                                                                field.name,
+                                                                            'required'
+                                                                        )
+                                                                    "
+                                                                >
+                                                                    {{ field.description }} is required
+                                                                </mat-error>
+                                                                <mat-error
+                                                                    *ngIf="
+                                                                        hasError(
+                                                                            sequenceName +
+                                                                                '_' +
+                                                                                instance.id +
+                                                                                '.' +
+                                                                                field.name,
+                                                                            'minlength'
+                                                                        )
+                                                                    "
+                                                                >
+                                                                    Minimum length is {{ field.constraints?.minLength }}
+                                                                </mat-error>
+                                                                <mat-error
+                                                                    *ngIf="
+                                                                        hasError(
+                                                                            sequenceName +
+                                                                                '_' +
+                                                                                instance.id +
+                                                                                '.' +
+                                                                                field.name,
+                                                                            'maxlength'
+                                                                        )
+                                                                    "
+                                                                >
+                                                                    Maximum length is {{ field.constraints?.maxLength }}
+                                                                </mat-error>
+                                                            </mat-form-field>
+                                                        </div>
+                                                    </ng-container>
+
+                                                    <!-- Field with sous_description and elements -->
+                                                    <ng-container
+                                                        *ngIf="
+                                                            field.sous_description &&
+                                                            field.constraints?.elements?.length! > 0
+                                                        "
+                                                    >
+                                                        <div
+                                                            class="split-field-container"
+                                                            [class.required-field-container]="field?.minOccurs === '1'"
+                                                        >
+                                                            <div class="flex items-center justify-between">
+                                                                <h4
+                                                                    [ngClass]="{
+                                                                        'required-field-label':
+                                                                            field?.minOccurs === '1',
+                                                                    }"
+                                                                >
+                                                                    <span
+                                                                        *ngIf="field?.minOccurs === '1'"
+                                                                        class="required-indicator"
+                                                                        >[Required]</span
+                                                                    >
+                                                                    {{ field.description }}
+                                                                    <span *ngIf="field.name.substring">
+                                                                        ({{ field.name.substring(1) }})
+                                                                    </span>
+                                                                </h4>
+
+                                                                <button
+                                                                    *ngIf="
+                                                                        field.maxOccurs === 'unbounded' &&
+                                                                        mode !== 'readonly'
+                                                                    "
+                                                                    mat-button
+                                                                    color="primary"
+                                                                    class="min-w-[36px] p-0 leading-[36px]"
+                                                                    (click)="addFieldInstance(field.name)"
+                                                                    type="button"
+                                                                >
+                                                                    <mat-icon>add</mat-icon>
+                                                                </button>
+                                                            </div>
+
+                                                            <div
+                                                                class="split-inputs"
+                                                                [formGroupName]="field.name + '_elements'"
+                                                            >
+                                                                <ng-container
+                                                                    *ngFor="let element of field.constraints?.elements"
+                                                                >
+                                                                    <mat-form-field
+                                                                        appearance="outline"
+                                                                        [class.readonly-field]="mode === 'readonly'"
+                                                                    >
+                                                                        <mat-label
+                                                                            [ngClass]="{
+                                                                                'required-field-label':
+                                                                                    field?.minOccurs === '1',
+                                                                            }"
+                                                                        >
+                                                                            <span
+                                                                                *ngIf="field?.minOccurs === '1'"
+                                                                                class="required-indicator"
+                                                                                >[Required]</span
+                                                                            >
+                                                                            {{ element.name }}
+                                                                        </mat-label>
+
+                                                                        <!-- DateTime input - YYMMDD format -->
+                                                                        <input
+                                                                            *ngIf="
+                                                                                element.MetaType === 'DateTime' &&
+                                                                                element.finFormat === 'YYMMDD'
+                                                                            "
+                                                                            matInput
+                                                                            [matDatepicker]="picker"
+                                                                            [formControlName]="element.name"
+                                                                            [placeholder]="element.finFormat!"
+                                                                            [readonly]="mode === 'readonly'"
+                                                                        />
+                                                                        <mat-datepicker-toggle
+                                                                            *ngIf="element.finFormat === 'YYMMDD'"
+                                                                            matSuffix
+                                                                            [for]="picker"
+                                                                        ></mat-datepicker-toggle>
+                                                                        <mat-datepicker #picker></mat-datepicker>
+
+                                                                        <!-- DateTime input - HHMM format -->
+                                                                        <input
+                                                                            *ngIf="
+                                                                                element.MetaType === 'DateTime' &&
+                                                                                element.finFormat === 'HHMM'
+                                                                            "
+                                                                            matInput
+                                                                            type="time"
+                                                                            [formControlName]="element.name"
+                                                                            [placeholder]="element.finFormat!"
+                                                                            [readonly]="mode === 'readonly'"
+                                                                        />
+
+                                                                        <!-- Code input with select -->
+                                                                        <mat-select
+                                                                            *ngIf="element.MetaType === 'Code'"
+                                                                            [formControlName]="element.name"
+                                                                        >
+                                                                            <mat-option
+                                                                                *ngFor="let code of element.elements"
+                                                                                [value]="code"
+                                                                            >
+                                                                                {{ code }}
+                                                                            </mat-option>
+                                                                        </mat-select>
+
+                                                                        <!-- BIC Code input with search button -->
+                                                                        <div
+                                                                            *ngIf="
+                                                                                element.finFormat === '4!a2!a2!c[3!c]'
+                                                                            "
+                                                                            class="flex items-center gap-2"
+                                                                        >
+                                                                            <input
+                                                                                type="text"
+                                                                                matInput
+                                                                                [formControlName]="element.name"
+                                                                                placeholder="Enter BIC"
+                                                                            />
+                                                                            <button
+                                                                                type="button"
+                                                                                mat-icon-button
+                                                                                class="search-button"
+                                                                                (click)="
+                                                                                    openBicSearchModal(
+                                                                                        element.name,
+                                                                                        field.name
+                                                                                    )
+                                                                                "
+                                                                            >
+                                                                                <mat-icon>search</mat-icon>
+                                                                            </button>
+                                                                        </div>
+
+                                                                        <!-- Currency input with select -->
+                                                                        <mat-select
+                                                                            *ngIf="element.name === 'Currency'"
+                                                                            [formControlName]="element.name"
+                                                                        >
+                                                                            <mat-option
+                                                                                *ngFor="let currency of currencies"
+                                                                                [value]="currency.code"
+                                                                            >
+                                                                                <div class="currency-option">
+                                                                                    <img
+                                                                                        [src]="currency.flag"
+                                                                                        class="currency-flag"
+                                                                                        [alt]="currency.code"
+                                                                                        [title]="currency.name"
+                                                                                    />
+                                                                                    <span class="currency-code">{{
+                                                                                        currency.code
+                                                                                    }}</span>
+                                                                                    <span class="currency-name">{{
+                                                                                        currency.name
+                                                                                    }}</span>
+                                                                                </div>
+                                                                            </mat-option>
+                                                                        </mat-select>
+
+                                                                        <!-- Textarea for multiline content -->
+                                                                        <textarea
+                                                                            *ngIf="
+                                                                                element.finFormat === '35x' ||
+                                                                                element.name === 'Location' ||
+                                                                                element.name === 'Name' ||
+                                                                                element.name === 'Address'
+                                                                            "
+                                                                            matInput
+                                                                            [formControlName]="element.name"
+                                                                            [placeholder]="element.finFormat!"
+                                                                            class="multiline-textarea"
+                                                                            rows="4"
+                                                                            [readonly]="mode === 'readonly'"
+                                                                        ></textarea>
+
+                                                                        <!-- Default text input -->
+                                                                        <input
+                                                                            *ngIf="
+                                                                                element.MetaType !== 'DateTime' &&
+                                                                                element.MetaType !== 'Code' &&
+                                                                                element.name !== 'Currency' &&
+                                                                                element.finFormat !==
+                                                                                    '4!a2!a2!c[3!c]' &&
+                                                                                element.finFormat !== '35x' &&
+                                                                                element.name !== 'Location' &&
+                                                                                element.name !== 'Name' &&
+                                                                                element.name !== 'Address'
+                                                                            "
+                                                                            matInput
+                                                                            type="text"
+                                                                            [formControlName]="element.name"
+                                                                            [placeholder]="element.finFormat || ''"
+                                                                            [readonly]="mode === 'readonly'"
+                                                                        />
+
+                                                                        <!-- Single combined hint -->
+                                                                        <mat-hint *ngIf="element.finFormat">
+                                                                            {{
+                                                                                element?.finFormat
+                                                                                    ? 'Format: ' + element.finFormat
+                                                                                    : ''
+                                                                            }}
+                                                                        </mat-hint>
+
+                                                                        <!-- Error messages -->
+                                                                        <mat-error
+                                                                            *ngIf="
+                                                                                bodyForm
+                                                                                    .get(
+                                                                                        sequenceName + '_' + instance.id
+                                                                                    )
+                                                                                    ?.get(field.name + '_elements')
+                                                                                    ?.get(element.name)
+                                                                                    ?.hasError('required')
+                                                                            "
+                                                                        >
+                                                                            This field is required
+                                                                        </mat-error>
+                                                                        <mat-error
+                                                                            *ngIf="
+                                                                                bodyForm
+                                                                                    .get(field.name + '_elements')
+                                                                                    ?.get(element.name)
+                                                                                    ?.hasError('pattern')
+                                                                            "
+                                                                        >
+                                                                            {{
+                                                                                getFormatErrorMessage(
+                                                                                    element.finFormat!
+                                                                                )
+                                                                            }}
+                                                                        </mat-error>
+                                                                        <mat-error
+                                                                            *ngIf="
+                                                                                bodyForm
+                                                                                    .get(field.name + '_elements')
+                                                                                    ?.get(element.name)
+                                                                                    ?.hasError('minlength')
+                                                                            "
+                                                                        >
+                                                                            Minimum length is
+                                                                            {{ element.minLength }}
+                                                                        </mat-error>
+                                                                        <mat-error
+                                                                            *ngIf="
+                                                                                bodyForm
+                                                                                    .get(field.name + '_elements')
+                                                                                    ?.get(element.name)
+                                                                                    ?.hasError('maxlength')
+                                                                            "
+                                                                        >
+                                                                            Maximum length is
+                                                                            {{ element.maxLength }}
+                                                                        </mat-error>
+                                                                    </mat-form-field>
+                                                                </ng-container>
+                                                            </div>
+                                                        </div>
+                                                    </ng-container>
+
+                                                    <!-- Field with sous_description but no elements -->
+                                                    <ng-container
+                                                        *ngIf="
+                                                            field.sous_description &&
+                                                            field.constraints?.elements?.length === 0 &&
+                                                            field.name !== 'F71A'
+                                                        "
+                                                    >
+                                                        <div
+                                                            [class.required-field-container]="field?.minOccurs === '1'"
+                                                        >
+                                                            <mat-form-field
+                                                                appearance="outline"
+                                                                class="full-width"
+                                                                [class.readonly-field]="mode === 'readonly'"
+                                                            >
+                                                                <mat-label
+                                                                    [ngClass]="{
+                                                                        'required-field-label':
+                                                                            field?.minOccurs === '1',
+                                                                    }"
+                                                                >
+                                                                    <span
+                                                                        *ngIf="field?.minOccurs === '1'"
+                                                                        class="required-indicator"
+                                                                        >[Required]</span
+                                                                    >
+                                                                    {{ field.description }}
+                                                                    <span *ngIf="field.name.substring">
+                                                                        ({{ field.name.substring(1) }})
+                                                                    </span>
+                                                                </mat-label>
+
+                                                                <input
+                                                                    matInput
+                                                                    [formControlName]="field.name"
+                                                                    [placeholder]="field.sous_description || ''"
+                                                                    [readonly]="mode === 'readonly'"
+                                                                />
+                                                                <!-- Single combined hint -->
+                                                                <mat-hint *ngIf="field.constraints?.finFormat">
+                                                                    {{
+                                                                        field.constraints?.finFormat
+                                                                            ? 'Format: ' + field.constraints.finFormat
+                                                                            : ''
+                                                                    }}
+                                                                </mat-hint>
+                                                                <!-- Error messages -->
+                                                                <mat-error
+                                                                    *ngIf="
+                                                                        bodyForm
+                                                                            .get(sequenceName + '_' + instance.id)
+                                                                            ?.get(field.name)
+                                                                            ?.hasError('pattern')
+                                                                    "
+                                                                >
+                                                                    {{
+                                                                        getFormatErrorMessage(
+                                                                            field.constraints?.finFormat!
+                                                                        )
+                                                                    }}
+                                                                </mat-error>
+                                                                <mat-error
+                                                                    *ngIf="
+                                                                        bodyForm
+                                                                            .get(sequenceName + '_' + instance.id)
+                                                                            ?.get(field.name)
+                                                                            ?.hasError('required')
+                                                                    "
+                                                                >
+                                                                    {{ field.description }}
+                                                                    is required
+                                                                </mat-error>
+                                                                <mat-error
+                                                                    *ngIf="
+                                                                        bodyForm
+                                                                            .get(sequenceName + '_' + instance.id)
+                                                                            ?.get(field.name)
+                                                                            ?.hasError('minlength')
+                                                                    "
+                                                                >
+                                                                    Minimum length is
+                                                                    {{ field.constraints?.minLength }}
+                                                                </mat-error>
+                                                                <mat-error
+                                                                    *ngIf="
+                                                                        bodyForm
+                                                                            .get(sequenceName + '_' + instance.id)
+                                                                            ?.get(field.name)
+                                                                            ?.hasError('maxlength')
+                                                                    "
+                                                                >
+                                                                    Maximum length is
+                                                                    {{ field.constraints?.maxLength }}
+                                                                </mat-error>
+                                                            </mat-form-field>
+                                                        </div>
+                                                    </ng-container>
+
+                                                    <!-- Subfield inputs for select fields -->
+                                                    <ng-container
+                                                        *ngIf="
+                                                            field.type === 'select' &&
+                                                            bodyForm
+                                                                .get(sequenceName + '_' + instance.id)
+                                                                ?.get(field.name)?.value &&
+                                                            field.fields!.length > 1 &&
+                                                            field.name !== 'F23B'
+                                                        "
+                                                    >
+                                                        <div class="split-field-container">
+                                                            <h4
+                                                                [ngClass]="{
+                                                                    'required-field-label': field?.minOccurs === '1',
+                                                                }"
+                                                            >
+                                                                <span
+                                                                    *ngIf="field?.minOccurs === '1'"
+                                                                    class="required-indicator"
+                                                                    >[Required]</span
+                                                                >
+                                                                {{ field.description }}
+                                                                ({{
+                                                                    bodyForm
+                                                                        .get(sequenceName + '_' + instance.id)
+                                                                        ?.get(field.name)
+                                                                        ?.value.substring(1)
+                                                                }})
+                                                            </h4>
+
+                                                            <ng-container *ngFor="let subfield of field.fields">
+                                                                <ng-container
+                                                                    *ngIf="
+                                                                        subfield.name ===
+                                                                        bodyForm
+                                                                            .get(sequenceName + '_' + instance.id)
+                                                                            ?.get(field.name)?.value
+                                                                    "
+                                                                >
+                                                                    <!-- Subfield with elements -->
+                                                                    <ng-container
+                                                                        *ngIf="subfield.constraints?.elements?.length"
+                                                                    >
+                                                                        <div
+                                                                            class="elements-info"
+                                                                            [formGroupName]="
+                                                                                subfield.name + '_elements'
+                                                                            "
+                                                                        >
+                                                                            <div
+                                                                                *ngFor="
+                                                                                    let element of subfield.constraints!
+                                                                                        .elements;
+                                                                                    let i = index
+                                                                                "
+                                                                            >
+                                                                                <mat-form-field
+                                                                                    appearance="outline"
+                                                                                    [class.readonly-field]="
+                                                                                        mode === 'readonly'
+                                                                                    "
+                                                                                    [class.required-field]="
+                                                                                        field?.minOccurs === '1'
+                                                                                    "
+                                                                                >
+                                                                                    <mat-label
+                                                                                        [ngClass]="{
+                                                                                            'required-field-label':
+                                                                                                field?.minOccurs ===
+                                                                                                '1',
+                                                                                        }"
+                                                                                    >
+                                                                                        <span
+                                                                                            *ngIf="
+                                                                                                field?.minOccurs === '1'
+                                                                                            "
+                                                                                            class="required-indicator"
+                                                                                            >[Required]</span
+                                                                                        >
+                                                                                        {{ element.name }}
+                                                                                    </mat-label>
+
+                                                                                    <!-- DateTime input - YYMMDD format -->
+                                                                                    <input
+                                                                                        *ngIf="
+                                                                                            element.MetaType ===
+                                                                                                'DateTime' &&
+                                                                                            element.finFormat ===
+                                                                                                'YYMMDD'
+                                                                                        "
+                                                                                        matInput
+                                                                                        [matDatepicker]="picker"
+                                                                                        [formControlName]="element.name"
+                                                                                        (dateChange)="
+                                                                                            onSplitFieldChange(
+                                                                                                subfield.name +
+                                                                                                    '_elements'
+                                                                                            )
+                                                                                        "
+                                                                                        [placeholder]="
+                                                                                            element.finFormat!
+                                                                                        "
+                                                                                        [readonly]="mode === 'readonly'"
+                                                                                    />
+                                                                                    <mat-datepicker-toggle
+                                                                                        *ngIf="
+                                                                                            element.finFormat ===
+                                                                                            'YYMMDD'
+                                                                                        "
+                                                                                        matSuffix
+                                                                                        [for]="picker"
+                                                                                    ></mat-datepicker-toggle>
+                                                                                    <mat-datepicker
+                                                                                        #picker
+                                                                                    ></mat-datepicker>
+
+                                                                                    <!-- DateTime input - HHMM format -->
+                                                                                    <input
+                                                                                        *ngIf="
+                                                                                            element.MetaType ===
+                                                                                                'DateTime' &&
+                                                                                            element.finFormat === 'HHMM'
+                                                                                        "
+                                                                                        matInput
+                                                                                        type="time"
+                                                                                        [formControlName]="element.name"
+                                                                                        (change)="
+                                                                                            onSplitFieldChange(
+                                                                                                subfield.name +
+                                                                                                    '_elements'
+                                                                                            )
+                                                                                        "
+                                                                                        [placeholder]="
+                                                                                            element.finFormat!
+                                                                                        "
+                                                                                        [readonly]="mode === 'readonly'"
+                                                                                    />
+
+                                                                                    <!-- Code input with select -->
+                                                                                    <mat-select
+                                                                                        *ngIf="
+                                                                                            element.MetaType === 'Code'
+                                                                                        "
+                                                                                        [formControlName]="element.name"
+                                                                                        (selectionChange)="
+                                                                                            onSplitFieldChange(
+                                                                                                subfield.name +
+                                                                                                    '_elements'
+                                                                                            )
+                                                                                        "
+                                                                                    >
+                                                                                        <mat-option
+                                                                                            *ngFor="
+                                                                                                let code of element.elements
+                                                                                            "
+                                                                                            [value]="code"
+                                                                                        >
+                                                                                            {{ code }}
+                                                                                        </mat-option>
+                                                                                    </mat-select>
+
+                                                                                    <!-- BIC Code input with search button -->
+                                                                                    <div
+                                                                                        *ngIf="
+                                                                                            element.finFormat ===
+                                                                                            '4!a2!a2!c[3!c]'
+                                                                                        "
+                                                                                        class="flex items-center gap-2"
+                                                                                    >
+                                                                                        <input
+                                                                                            type="text"
+                                                                                            matInput
+                                                                                            [formControlName]="
+                                                                                                element.name
+                                                                                            "
+                                                                                            placeholder="Enter BIC"
+                                                                                        />
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            mat-icon-button
+                                                                                            class="search-button"
+                                                                                            (click)="
+                                                                                                openBicSearchModal(
+                                                                                                    element.name,
+                                                                                                    subfield.name
+                                                                                                )
+                                                                                            "
+                                                                                        >
+                                                                                            <mat-icon>search</mat-icon>
+                                                                                        </button>
+                                                                                    </div>
+
+                                                                                    <!-- Instruction Code select -->
+                                                                                    <mat-select
+                                                                                        *ngIf="
+                                                                                            element.name ===
+                                                                                            'Instruction Code'
+                                                                                        "
+                                                                                        [formControlName]="element.name"
+                                                                                        (selectionChange)="
+                                                                                            onSplitFieldChange(
+                                                                                                subfield.name +
+                                                                                                    '_elements'
+                                                                                            )
+                                                                                        "
+                                                                                    >
+                                                                                        <mat-option
+                                                                                            *ngFor="
+                                                                                                let code of instructionCodes
+                                                                                            "
+                                                                                            [value]="code.code"
+                                                                                        >
+                                                                                            {{
+                                                                                                code.code
+                                                                                                    ? code.code +
+                                                                                                      ' - ' +
+                                                                                                      code.description
+                                                                                                    : code.description
+                                                                                            }}
+                                                                                        </mat-option>
+                                                                                    </mat-select>
+
+                                                                                    <!-- Textarea for multiline content -->
+                                                                                    <textarea
+                                                                                        *ngIf="
+                                                                                            element.finFormat ===
+                                                                                                '35x' ||
+                                                                                            element.name ===
+                                                                                                'Location' ||
+                                                                                            element.name === 'Name' ||
+                                                                                            element.name ===
+                                                                                                'Address' ||
+                                                                                            element.name ===
+                                                                                                'Narrative' ||
+                                                                                            element.name ===
+                                                                                                'Narrative Structured Format' ||
+                                                                                            element.name ===
+                                                                                                'Additional Information' ||
+                                                                                            element.name ===
+                                                                                                'Account' ||
+                                                                                            element.name ===
+                                                                                                'Account Number' ||
+                                                                                            element.name ===
+                                                                                                'Name and Address' ||
+                                                                                            element.name ===
+                                                                                                'Number/Name and Address'
+                                                                                        "
+                                                                                        matInput
+                                                                                        [formControlName]="element.name"
+                                                                                        class="multiline-textarea"
+                                                                                        rows="4"
+                                                                                        [placeholder]="
+                                                                                            element.finFormat!
+                                                                                        "
+                                                                                        (input)="
+                                                                                            onSplitFieldChange(
+                                                                                                subfield.name +
+                                                                                                    '_elements'
+                                                                                            )
+                                                                                        "
+                                                                                        [readonly]="mode === 'readonly'"
+                                                                                    ></textarea>
+
+                                                                                    <!-- Default text input -->
+                                                                                    <input
+                                                                                        *ngIf="
+                                                                                            (element.MetaType !==
+                                                                                                'DateTime' &&
+                                                                                                element.MetaType !==
+                                                                                                    'Code' &&
+                                                                                                element.name !==
+                                                                                                    'Identifier Code' &&
+                                                                                                element.name !==
+                                                                                                    'Additional Information' &&
+                                                                                                element.name !==
+                                                                                                    'Account' &&
+                                                                                                element.name !==
+                                                                                                    'Name and Address') ||
+                                                                                            element.name !==
+                                                                                                'Number/Name and Address'
+                                                                                        "
+                                                                                        type="text"
+                                                                                        matInput
+                                                                                        [formControlName]="element.name"
+                                                                                        [placeholder]="
+                                                                                            element.finFormat!
+                                                                                        "
+                                                                                        (input)="
+                                                                                            onSplitFieldChange(
+                                                                                                subfield.name +
+                                                                                                    '_elements'
+                                                                                            )
+                                                                                        "
+                                                                                    />
+
+                                                                                    <!-- Single combined hint -->
+                                                                                    <mat-hint *ngIf="element.finFormat">
+                                                                                        {{
+                                                                                            element?.finFormat
+                                                                                                ? 'Format: ' +
+                                                                                                  element.finFormat
+                                                                                                : ''
+                                                                                        }}
+                                                                                    </mat-hint>
+
+                                                                                    <mat-error
+                                                                                        *ngIf="
+                                                                                            bodyForm.get(
+                                                                                                subfield.name +
+                                                                                                    '_elements'
+                                                                                            )
+                                                                                        "
+                                                                                    >
+                                                                                        This field is required
+                                                                                    </mat-error>
+                                                                                    <mat-error
+                                                                                        *ngIf="
+                                                                                            bodyForm
+                                                                                                .get(
+                                                                                                    subfield.name +
+                                                                                                        '_elements'
+                                                                                                )
+                                                                                                ?.get(element.name)
+                                                                                                ?.errors?.['pattern']
+                                                                                        "
+                                                                                    >
+                                                                                        {{
+                                                                                            getFormatErrorMessage(
+                                                                                                element.finFormat!
+                                                                                            )
+                                                                                        }}
+                                                                                    </mat-error>
+                                                                                    <mat-error
+                                                                                        *ngIf="
+                                                                                            bodyForm
+                                                                                                .get(
+                                                                                                    subfield.name +
+                                                                                                        '_elements'
+                                                                                                )
+                                                                                                ?.get(element.name)
+                                                                                                ?.errors?.['minlength']
+                                                                                        "
+                                                                                    >
+                                                                                        Minimum length is
+                                                                                        {{ element.minLength }}
+                                                                                    </mat-error>
+                                                                                    <mat-error
+                                                                                        *ngIf="
+                                                                                            bodyForm
+                                                                                                .get(
+                                                                                                    subfield.name +
+                                                                                                        '_elements'
+                                                                                                )
+                                                                                                ?.get(element.name)
+                                                                                                ?.errors?.['maxlength']
+                                                                                        "
+                                                                                    >
+                                                                                        Maximum length is
+                                                                                        {{ element.maxLength }}
+                                                                                    </mat-error>
+                                                                                </mat-form-field>
+                                                                            </div>
+                                                                        </div>
+                                                                    </ng-container>
+
+                                                                    <!-- Regular subfield without elements -->
+                                                                    <mat-form-field
+                                                                        *ngIf="!subfield.constraints?.elements?.length"
+                                                                        appearance="outline"
+                                                                        class="subfield-input"
+                                                                        [class.readonly-field]="mode === 'readonly'"
+                                                                        [class.repetitive-field]="
+                                                                            subfield.maxOccurs === 'unbounded'
+                                                                        "
+                                                                        [class.required-field-container]="
+                                                                            field?.minOccurs === '1'
+                                                                        "
+                                                                    >
+                                                                        <mat-label
+                                                                            [ngClass]="{
+                                                                                'required-field-label':
+                                                                                    field?.minOccurs === '1',
+                                                                            }"
+                                                                        >
+                                                                            <span
+                                                                                *ngIf="field?.minOccurs === '1'"
+                                                                                class="required-indicator"
+                                                                                >[Required]</span
+                                                                            >
+                                                                            {{ subfield.description }}
+                                                                        </mat-label>
+                                                                        <input
+                                                                            matInput
+                                                                            [formControlName]="subfield.name"
+                                                                            [placeholder]="
+                                                                                subfield.sous_description || ''
+                                                                            "
+                                                                            [readonly]="mode === 'readonly'"
+                                                                        />
+                                                                        <!-- Single combined hint -->
+                                                                        <mat-hint
+                                                                            *ngIf="subfield.constraints?.finFormat"
+                                                                        >
+                                                                            {{
+                                                                                subfield.constraints?.finFormat
+                                                                                    ? 'Format: ' +
+                                                                                      subfield.constraints.finFormat
+                                                                                    : ''
+                                                                            }}
+                                                                        </mat-hint>
+                                                                        <!-- Error messages -->
+                                                                        <mat-error
+                                                                            *ngIf="
+                                                                                bodyForm
+                                                                                    .get(subfield.name)
+                                                                                    ?.hasError('pattern')
+                                                                            "
+                                                                        >
+                                                                            {{
+                                                                                getFormatErrorMessage(
+                                                                                    subfield.constraints?.finFormat!
+                                                                                )
+                                                                            }}
+                                                                        </mat-error>
+                                                                        <mat-error
+                                                                            *ngIf="
+                                                                                bodyForm
+                                                                                    .get(subfield.name)
+                                                                                    ?.hasError('required')
+                                                                            "
+                                                                        >
+                                                                            {{ subfield.description }}
+                                                                            is required
+                                                                        </mat-error>
+                                                                        <mat-error
+                                                                            *ngIf="
+                                                                                bodyForm
+                                                                                    .get(subfield.name)
+                                                                                    ?.hasError('minlength')
+                                                                            "
+                                                                        >
+                                                                            Minimum length is
+                                                                            {{ subfield.constraints?.minLength }}
+                                                                            characters
+                                                                        </mat-error>
+                                                                        <mat-error
+                                                                            *ngIf="
+                                                                                bodyForm
+                                                                                    .get(subfield.name)
+                                                                                    ?.hasError('maxlength')
+                                                                            "
+                                                                        >
+                                                                            Maximum length is
+                                                                            {{ subfield.constraints?.maxLength }}
+                                                                            characters
+                                                                        </mat-error>
+                                                                    </mat-form-field>
+                                                                </ng-container>
+                                                            </ng-container>
+                                                        </div>
+                                                    </ng-container>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </ng-container>
+
+                    <!-- Regular Fields Section -->
+                    <div
+                        class="regular-fields-section"
+                        *ngIf="fields.length > 0 && Object.keys(sequences).length === 0"
+                    >
+                        <div class="form-field" *ngFor="let field of fields">
+                            <!-- Split field handling -->
+                            <ng-container
+                                *ngIf="
+                                    field.sous_description &&
+                                    (field.constraints?.elements)!.length > 0 &&
+                                    isFieldVisible(field.name)
+                                "
+                            >
+                                <div
+                                    class="split-field-container"
+                                    [ngClass]="{
+                                        'repetitive-field': field.maxOccurs === 'unbounded',
+                                        'required-field-container': field?.minOccurs === '1',
+                                    }"
+                                >
+                                    <div class="flex items-center justify-between">
+                                        <h4
+                                            [ngClass]="{
+                                                'required-field-label': field?.minOccurs === '1',
+                                            }"
+                                        >
+                                            <span *ngIf="field?.minOccurs === '1'" class="required-indicator"
+                                                >[Required]</span
+                                            >
+                                            {{ field.description }} ({{ field.name.substring(1) }})
+                                            <span *ngIf="field.maxOccurs === 'unbounded'" class="repetitive-indicator"
+                                                >[Repetitive]</span
+                                            >
+                                        </h4>
+                                        <!-- Add button for repetitive regular fields with elements-->
+                                        <button
+                                            *ngIf="field.maxOccurs === 'unbounded' && mode !== 'readonly'"
+                                            mat-button
+                                            color="primary"
+                                            class="min-w-[36px] p-0 leading-[36px]"
+                                            (click)="addFieldInstance(field.name)"
+                                            type="button"
+                                        >
+                                            <mat-icon>add</mat-icon>
+                                        </button>
+                                    </div>
+
+                                    <div class="split-inputs" [formGroupName]="field.name">
+                                        <ng-container
+                                            *ngFor="let element of field.constraints!.elements; let i = index"
+                                        >
+                                            <mat-form-field
+                                                appearance="outline"
+                                                class="full-width"
+                                                [class.readonly-field]="mode === 'readonly'"
+                                            >
+                                                <mat-label
+                                                    [ngClass]="{
+                                                        'required-field-label': field?.minOccurs === '1',
+                                                    }"
+                                                >
+                                                    <span *ngIf="field?.minOccurs === '1'" class="required-indicator"
+                                                        >[Required]</span
+                                                    >
+                                                    {{ element.name }}
+                                                </mat-label>
+
+                                                <!-- Currency input with select -->
+                                                <mat-select
+                                                    *ngIf="element.name === 'Currency'"
+                                                    [formControlName]="element.name"
+                                                    (selectionChange)="onSplitFieldChange(field.name)"
+                                                >
+                                                    <!-- Display for dropdown options -->
+                                                    <mat-option
+                                                        *ngFor="let currency of currencies"
+                                                        [value]="currency.code"
+                                                    >
+                                                        <div class="currency-option">
+                                                            <img
+                                                                [src]="currency.flag"
+                                                                class="currency-flag"
+                                                                [alt]="currency.code"
+                                                                [title]="currency.name"
+                                                            />
+                                                            <span class="currency-code">{{ currency.code }}</span
+                                                            >-
+                                                            <span class="currency-name">{{ currency.name }}</span>
+                                                        </div>
+                                                    </mat-option>
+                                                    <!-- Custom display for selected value -->
+                                                    <mat-select-trigger>
+                                                        {{
+                                                            element.name === 'Currency'
+                                                                ? bodyForm.get(field.name)?.get(element.name)?.value
+                                                                : ''
+                                                        }}
+                                                    </mat-select-trigger>
+                                                </mat-select>
+
+                                                <!-- DateTime input -->
+                                                <!-- For YYMMDD format -->
+                                                <input
+                                                    *ngIf="
+                                                        element.MetaType === 'DateTime' &&
+                                                        element.finFormat === 'YYMMDD'
+                                                    "
+                                                    matInput
+                                                    [matDatepicker]="picker"
+                                                    [formControlName]="element.name"
+                                                    (dateChange)="onSplitFieldChange(field.name)"
+                                                    [placeholder]="element.finFormat!"
+                                                    [readonly]="mode === 'readonly'"
+                                                />
+                                                <mat-datepicker-toggle
+                                                    *ngIf="element.finFormat === 'YYMMDD'"
+                                                    matSuffix
+                                                    [for]="picker"
+                                                ></mat-datepicker-toggle>
+                                                <mat-datepicker #picker></mat-datepicker>
+
+                                                <!-- For HHMM format -->
+                                                <input
+                                                    *ngIf="
+                                                        element.MetaType === 'DateTime' && element.finFormat === 'HHMM'
+                                                    "
+                                                    matInput
+                                                    type="time"
+                                                    [formControlName]="element.name"
+                                                    (change)="onSplitFieldChange(field.name)"
+                                                    [placeholder]="element.finFormat!"
+                                                    [readonly]="mode === 'readonly'"
+                                                />
+
+                                                <!-- For other DateTime formats -->
+                                                <input
+                                                    *ngIf="
+                                                        element.MetaType === 'DateTime' &&
+                                                        element.finFormat !== 'YYMMDD' &&
+                                                        element.finFormat !== 'HHMM'
+                                                    "
+                                                    [type]="getInputType(element)"
+                                                    matInput
+                                                    [formControlName]="element.name"
+                                                    [placeholder]="element.finFormat!"
+                                                    (change)="onSplitFieldChange(field.name)"
+                                                    [readonly]="mode === 'readonly'"
+                                                />
+
+                                                <!-- Code input with select -->
+                                                <mat-select
+                                                    *ngIf="
+                                                        element.MetaType === 'Code' &&
+                                                        element.name !== 'Currency' &&
+                                                        element.name !== 'Sign'
+                                                    "
+                                                    [formControlName]="element.name"
+                                                    (selectionChange)="onSplitFieldChange(field.name)"
+                                                >
+                                                    <mat-option *ngFor="let code of element.elements" [value]="code">
+                                                        {{ code }}
+                                                    </mat-option>
+                                                </mat-select>
+
+                                                <!-- Sign input as select -->
+                                                <mat-select
+                                                    *ngIf="element.name === 'Sign'"
+                                                    [formControlName]="element.name"
+                                                    (selectionChange)="onSplitFieldChange(field.name)"
+                                                >
+                                                    <mat-option value="+">+</mat-option>
+                                                    <mat-option value="-">-</mat-option>
+                                                </mat-select>
+                                                <mat-hint *ngIf="element.name === 'Sign'">
+                                                    Please select + or - symbol
+                                                </mat-hint>
+
+                                                <!-- BIC Code input with search button -->
+                                                <div
+                                                    *ngIf="element.finFormat === '4!a2!a2!c[3!c]'"
+                                                    class="flex items-center gap-2"
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        matInput
+                                                        [formControlName]="element.name"
+                                                        placeholder="Enter BIC"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        mat-icon-button
+                                                        class="search-button"
+                                                        (click)="openBicSearchModal(element.name, field.name)"
+                                                    >
+                                                        <mat-icon>search</mat-icon>
+                                                    </button>
+                                                </div>
+
+                                                <!-- Textarea for Location and Address fields -->
+                                                <textarea
+                                                    *ngIf="
+                                                        element.finFormat === '35x' ||
+                                                        element.name === 'Location' ||
+                                                        element.name === 'Name' ||
+                                                        element.name === 'Address'
+                                                    "
+                                                    matInput
+                                                    [formControlName]="element.name"
+                                                    [placeholder]="element.finFormat!"
+                                                    class="multiline-textarea"
+                                                    rows="4"
+                                                    [readonly]="mode === 'readonly'"
+                                                ></textarea>
+                                                <mat-select
+                                                    *ngIf="element.name === 'Instruction Code'"
+                                                    [formControlName]="element.name"
+                                                    (selectionChange)="onSplitFieldChange(field.name)"
+                                                >
+                                                    <mat-option
+                                                        *ngFor="let code of instructionCodes"
+                                                        [value]="code.code"
+                                                    >
+                                                        {{
+                                                            code.code
+                                                                ? code.code + ' - ' + code.description
+                                                                : code.description
+                                                        }}
+                                                    </mat-option>
+                                                </mat-select>
+                                                <ng-container
+                                                    *ngIf="
+                                                        element.name === 'Narrative' ||
+                                                        element.name === 'Narrative Structured Format'
+                                                    "
+                                                >
+                                                    <textarea
+                                                        matInput
+                                                        [formControlName]="element.name"
+                                                        class="multiline-textarea"
+                                                        rows="6"
+                                                        [placeholder]="element.finFormat!"
+                                                        (input)="onSplitFieldChange(field.name)"
+                                                        [readonly]="mode === 'readonly'"
+                                                    ></textarea>
+                                                </ng-container>
+                                                <!-- Default text input -->
+                                                <input
+                                                    *ngIf="
+                                                        element.MetaType !== 'DateTime' &&
+                                                        element.MetaType !== 'Code' &&
+                                                        element.name !== 'Currency' &&
+                                                        element.name !== 'Sign' &&
+                                                        element.finFormat !== '4!a2!a2!c[3!c]' &&
+                                                        element.finFormat !== '4*35x' &&
+                                                        element.name !== 'Location' &&
+                                                        element.name !== 'Name' &&
+                                                        element.name !== 'Address' &&
+                                                        element.name !== 'Instruction Code' &&
+                                                        element.name !== 'Narrative' &&
+                                                        element.name !== 'Narrative Structured Format'
+                                                    "
+                                                    type="text"
+                                                    matInput
+                                                    [formControlName]="element.name"
+                                                    [placeholder]="element.finFormat!"
+                                                    (input)="onSplitFieldChange(field.name)"
+                                                    [readonly]="mode === 'readonly'"
+                                                />
+
+                                                <!-- Single combined hint -->
+                                                <mat-hint *ngIf="element.finFormat">
+                                                    {{ element?.finFormat ? 'Format: ' + element.finFormat : '' }}
+                                                </mat-hint>
+
+                                                <!-- Error messages -->
+                                                <mat-error
+                                                    *ngIf="
+                                                        bodyForm.get(field.name)?.get(element.name)?.errors?.['pattern']
+                                                    "
+                                                >
+                                                    {{ getFormatErrorMessage(element.finFormat!) }}
+                                                </mat-error>
+                                                <mat-error
+                                                    *ngIf="
+                                                        bodyForm.get(field.name)?.get(element.name)?.errors?.[
+                                                            'minlength'
+                                                        ]
+                                                    "
+                                                >
+                                                    Minimum length is
+                                                    {{ element.minLength }}
+                                                </mat-error>
+                                                <mat-error
+                                                    *ngIf="
+                                                        bodyForm.get(field.name)?.get(element.name)?.errors?.[
+                                                            'maxlength'
+                                                        ]
+                                                    "
+                                                >
+                                                    Maximum length is
+                                                    {{ element.maxLength }}
+                                                </mat-error>
+                                            </mat-form-field>
+                                        </ng-container>
+                                    </div>
+                                </div>
+                            </ng-container>
+
+                            <!-- Regular field handling -->
+                            <ng-container
+                                *ngIf="
+                                    !field.sous_description ||
+                                    (field.constraints?.elements?.length === 0 && isFieldVisible(field.name))
+                                "
+                            >
+                                <div class="mb-4">
+                                    <!-- Field header with add button for repetitive fields -->
+                                    <div
+                                        *ngIf="field.maxOccurs === 'unbounded'"
+                                        class="mb-2 flex items-center justify-between rounded-t-lg border border-gray-200 bg-gray-50 px-3 py-2"
+                                    >
+                                        <h5 class="m-0 font-semibold text-gray-700">
+                                            {{ field.description }}
+
+                                            <span class="ml-2 text-sm text-blue-600">[Repetitive]</span>
+                                        </h5>
+                                        <button
+                                            mat-button
+                                            color="primary"
+                                            class="min-w-[36px] p-0 leading-[36px]"
+                                            (click)="addFieldInstance(field.name)"
+                                            *ngIf="
+                                                mode !== 'readonly' &&
+                                                (field.maxOccurs === 'unbounded' ||
+                                                    getFieldInstanceCount(field.name) < parseInt(field.maxOccurs))
+                                            "
+                                            type="button"
+                                        >
+                                            <mat-icon>add</mat-icon>
+                                        </button>
+                                    </div>
+
+                                    <!-- Non-repetitive field header -->
+                                    <div
+                                        *ngIf="field.maxOccurs !== 'unbounded'"
+                                        class="mb-2 flex items-center justify-between"
+                                    >
+                                        <h5 class="m-0 text-gray-700">
+                                            {{ field.description }} {{ field.name.substring(1) }}
+                                        </h5>
+                                    </div>
+
+                                    <!-- Field instances -->
+                                    <div
+                                        *ngFor="let instanceId of getFieldInstances(field.name); let i = index"
+                                        class="regular-field-container mb-2"
+                                        [class.mt-2]="i > 0"
+                                        [ngClass]="{
+                                            'repetitive-instance': field.maxOccurs === 'unbounded',
+                                            'required-field-container':
+                                                isFieldRequired(field.name) || field?.minOccurs === '1',
+                                        }"
+                                    >
+                                        <div
+                                            class="flex items-center justify-between"
+                                            *ngIf="field.maxOccurs === 'unbounded'"
+                                        >
+                                            <span class="ml-2 text-sm font-medium text-gray-600"
+                                                >Instance {{ i + 1 }}</span
+                                            >
+                                            <button
+                                                mat-icon-button
+                                                color="warn"
+                                                *ngIf="
+                                                    getFieldInstanceCount(field.name) > parseInt(field.minOccurs) &&
+                                                    mode !== 'readonly'
+                                                "
+                                                (click)="removeFieldInstance(field.name, instanceId)"
+                                                class="min-w-[36px] p-0 leading-[36px]"
+                                                type="button"
+                                            >
+                                                <mat-icon>delete</mat-icon>
+                                            </button>
+                                        </div>
+
+                                        <div class="regular-field-content">
+                                            <mat-form-field
+                                                appearance="outline"
+                                                class="full-width"
+                                                [class.readonly-field]="mode === 'readonly'"
+                                            >
+                                                <mat-label
+                                                    [ngClass]="{
+                                                        'required-field-label':
+                                                            isFieldRequired(field.name) || field?.minOccurs === '1',
+                                                    }"
+                                                >
+                                                    <span
+                                                        *ngIf="isFieldRequired(field.name) || field?.minOccurs === '1'"
+                                                        class="required-indicator"
+                                                        >[Required]</span
+                                                    >
+                                                    {{ field.description }}
+                                                    <span *ngIf="field.constraints?.finFormat">
+                                                        ({{ field.name.substring(1) }})
+                                                    </span>
+                                                </mat-label>
+
+                                                <ng-container [ngSwitch]="field.type">
+                                                    <!-- Select input for fields with multiple subfields -->
+                                                    <mat-select
+                                                        *ngSwitchCase="'select'"
+                                                        [formControlName]="getFieldInstanceName(field.name, instanceId)"
+                                                        [placeholder]="field.description"
+                                                        (selectionChange)="
+                                                            onFieldSelect(field, $event.value, instanceId)
+                                                        "
+                                                    >
+                                                        <!-- Predefined options for specific fields -->
+                                                        <ng-container *ngIf="field.name === 'F23B'">
+                                                            <mat-option
+                                                                *ngFor="let option of field.options"
+                                                                [value]="option.code"
+                                                            >
+                                                                {{
+                                                                    option.code === ''
+                                                                        ? 'None'
+                                                                        : option.code + ' - ' + option.description
+                                                                }}
+                                                            </mat-option>
+                                                        </ng-container>
+
+                                                        <ng-container *ngIf="field.name === 'F23E'">
+                                                            <mat-option
+                                                                *ngFor="let option of field.options"
+                                                                [value]="option.code"
+                                                            >
+                                                                {{
+                                                                    option.code === ''
+                                                                        ? 'None'
+                                                                        : option.code + ' - ' + option.description
+                                                                }}
+                                                            </mat-option>
+                                                        </ng-container>
+
+                                                        <ng-container *ngIf="field.name === 'F71A'">
+                                                            <mat-option
+                                                                *ngFor="let option of field.options"
+                                                                [value]="option.code"
+                                                            >
+                                                                {{
+                                                                    option.code === ''
+                                                                        ? 'None'
+                                                                        : option.code + ' - ' + option.description
+                                                                }}
+                                                            </mat-option>
+                                                        </ng-container>
+
+                                                        <!-- Regular subfields -->
+                                                        <ng-container
+                                                            *ngIf="
+                                                                field.name !== 'F23B' &&
+                                                                field.name !== 'F71A' &&
+                                                                field.name !== 'F23E'
+                                                            "
+                                                        >
+                                                            <mat-option
+                                                                *ngFor="let subfield of field.fields"
+                                                                [value]="subfield.name"
+                                                            >
+                                                                {{ subfield.name }} - {{ subfield.description }}
+                                                            </mat-option>
+                                                        </ng-container>
+                                                    </mat-select>
+
+                                                    <!-- Default text input -->
+                                                    <input
+                                                        *ngSwitchDefault
+                                                        matInput
+                                                        [formControlName]="getFieldInstanceName(field.name, instanceId)"
+                                                        [placeholder]="field.sous_description || ''"
+                                                        (input)="
+                                                            onFieldChange(getFieldInstanceName(field.name, instanceId))
+                                                        "
+                                                        [readonly]="mode === 'readonly'"
+                                                    />
+                                                </ng-container>
+
+                                                <!-- Single combined hint -->
+                                                <mat-hint *ngIf="field.constraints?.finFormat">
+                                                    {{
+                                                        field.constraints?.finFormat
+                                                            ? 'Format: ' + field.constraints.finFormat
+                                                            : ''
+                                                    }}
+                                                </mat-hint>
+
+                                                <!-- Error Messages -->
+                                                <mat-error
+                                                    *ngIf="
+                                                        bodyForm
+                                                            .get(getFieldInstanceName(field.name, instanceId))
+                                                            ?.hasError('pattern')
+                                                    "
+                                                >
+                                                    {{ getFormatErrorMessage(field.constraints?.finFormat!) }}
+                                                </mat-error>
+                                                <mat-error
+                                                    *ngIf="
+                                                        bodyForm
+                                                            .get(getFieldInstanceName(field.name, instanceId))
+                                                            ?.hasError('required')
+                                                    "
+                                                >
+                                                    {{ field.description }} is required.
+                                                </mat-error>
+                                                <mat-error
+                                                    *ngIf="
+                                                        bodyForm
+                                                            .get(getFieldInstanceName(field.name, instanceId))
+                                                            ?.hasError('minlength')
+                                                    "
+                                                >
+                                                    Minimum length is {{ field.constraints?.minLength }} characters.
+                                                </mat-error>
+                                                <mat-error
+                                                    *ngIf="
+                                                        bodyForm
+                                                            .get(getFieldInstanceName(field.name, instanceId))
+                                                            ?.hasError('maxlength')
+                                                    "
+                                                >
+                                                    Maximum length is {{ field.constraints?.maxLength }} characters.
+                                                </mat-error>
+                                            </mat-form-field>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Subfield inputs with elements -->
+                                <div
+                                    *ngIf="
+                                        field.type === 'select' &&
+                                        bodyForm.get(getFieldInstanceName(field.name, getFirstInstanceId(field.name)))
+                                            ?.value &&
+                                        field.fields!.length > 1 &&
+                                        field.name !== 'F23B'
+                                    "
+                                    class="split-field-container"
+                                    [ngClass]="{
+                                        'repetitive-subfield': field.maxOccurs === 'unbounded',
+                                        'required-field-container': field?.minOccurs === '1',
+                                    }"
+                                >
+                                    <h4
+                                        [ngClass]="{
+                                            'required-field-label':
+                                                isFieldRequired(field.name) || field?.minOccurs === '1',
+                                        }"
+                                    >
+                                        <span *ngIf="field?.minOccurs === '1'" class="required-indicator"
+                                            >[Required]</span
+                                        >
+                                        {{ field.description }}
+                                        ({{
+                                            bodyForm
+                                                .get(getFieldInstanceName(field.name, getFirstInstanceId(field.name)))
+                                                ?.value.substring(1)
+                                        }})
+                                        <span *ngIf="field.maxOccurs === 'unbounded'" class="repetitive-indicator"
+                                            >[Repetitive]</span
+                                        >
+                                    </h4>
+
+                                    <ng-container *ngFor="let subfield of field.fields">
+                                        <ng-container
+                                            *ngIf="
+                                                subfield.name === bodyForm.get(field.name)?.value &&
+                                                isFieldVisible(subfield.name)
+                                            "
+                                        >
+                                            <!-- If subfield has elements, show split format -->
+                                            <div
+                                                *ngIf="subfield.constraints?.elements?.length"
+                                                [ngClass]="{
+                                                    'repetitive-elements': subfield.maxOccurs === 'unbounded',
+                                                }"
+                                            >
+                                                <div
+                                                    class="elements-info"
+                                                    [formGroupName]="subfield.name + '_elements'"
+                                                >
+                                                    <!-- Iterate through elements -->
+                                                    <div
+                                                        *ngFor="
+                                                            let element of subfield.constraints!.elements;
+                                                            let i = index
+                                                        "
+                                                    >
+                                                        <mat-form-field
+                                                            appearance="outline"
+                                                            [class.readonly-field]="mode === 'readonly'"
+                                                            [class.required-field]="
+                                                                isFieldRequired(field.name) || field?.minOccurs === '1'
+                                                            "
+                                                        >
+                                                            <mat-label
+                                                                [ngClass]="{
+                                                                    'required-field-label':
+                                                                        isFieldRequired(field.name) ||
+                                                                        field?.minOccurs === '1',
+                                                                }"
+                                                            >
+                                                                <span
+                                                                    *ngIf="field?.minOccurs === '1'"
+                                                                    class="required-indicator"
+                                                                    >[Required]</span
+                                                                >
+                                                                {{ element.name }}
+                                                            </mat-label>
+
+                                                            <input
+                                                                *ngIf="
+                                                                    element.MetaType === 'DateTime' &&
+                                                                    element.finFormat === 'YYMMDD'
+                                                                "
+                                                                matInput
+                                                                [matDatepicker]="picker"
+                                                                [formControlName]="element.name"
+                                                                (dateChange)="
+                                                                    onSplitFieldChange(subfield.name + '_elements')
+                                                                "
+                                                                [placeholder]="element.finFormat!"
+                                                                [readonly]="mode === 'readonly'"
+                                                            />
+                                                            <mat-datepicker-toggle
+                                                                *ngIf="element.finFormat === 'YYMMDD'"
+                                                                matSuffix
+                                                                [for]="picker"
+                                                            ></mat-datepicker-toggle>
+                                                            <mat-datepicker #picker></mat-datepicker>
+
+                                                            <!-- For HHMM format -->
+                                                            <input
+                                                                *ngIf="
+                                                                    element.MetaType === 'DateTime' &&
+                                                                    element.finFormat === 'HHMM'
+                                                                "
+                                                                matInput
+                                                                type="time"
+                                                                [formControlName]="element.name"
+                                                                (change)="
+                                                                    onSplitFieldChange(subfield.name + '_elements')
+                                                                "
+                                                                [placeholder]="element.finFormat!"
+                                                                [readonly]="mode === 'readonly'"
+                                                            />
+
+                                                            <!-- For other DateTime formats -->
+                                                            <input
+                                                                *ngIf="
+                                                                    element.MetaType === 'DateTime' &&
+                                                                    element.finFormat !== 'YYMMDD' &&
+                                                                    element.finFormat !== 'HHMM'
+                                                                "
+                                                                [type]="getInputType(element)"
+                                                                matInput
+                                                                [formControlName]="element.name"
+                                                                [placeholder]="element.finFormat!"
+                                                                (change)="
+                                                                    onSplitFieldChange(subfield.name + '_elements')
+                                                                "
+                                                                [readonly]="mode === 'readonly'"
+                                                            />
+
+                                                            <!-- Code input with select -->
+                                                            <mat-select
+                                                                *ngIf="element.MetaType === 'Code'"
+                                                                [formControlName]="element.name"
+                                                                (selectionChange)="
+                                                                    onSplitFieldChange(subfield.name + '_elements')
+                                                                "
+                                                            >
+                                                                <mat-option
+                                                                    *ngFor="let code of element.elements"
+                                                                    [value]="code"
+                                                                >
+                                                                    {{ code }}
+                                                                </mat-option>
+                                                            </mat-select>
+
+                                                            <!-- BIC Code input with search button -->
+                                                            <div
+                                                                *ngIf="element.finFormat === '4!a2!a2!c[3!c]'"
+                                                                class="flex items-center gap-2"
+                                                            >
+                                                                <input
+                                                                    type="text"
+                                                                    matInput
+                                                                    [formControlName]="element.name"
+                                                                    placeholder="Enter BIC"
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    mat-icon-button
+                                                                    class="search-button"
+                                                                    (click)="
+                                                                        openBicSearchModal(element.name, subfield.name)
+                                                                    "
+                                                                >
+                                                                    <mat-icon>search</mat-icon>
+                                                                </button>
+                                                            </div>
+
+                                                            <!-- Instruction Code select -->
+                                                            <mat-select
+                                                                *ngIf="element.name === 'Instruction Code'"
+                                                                [formControlName]="element.name"
+                                                                (selectionChange)="
+                                                                    onSplitFieldChange(subfield.name + '_elements')
+                                                                "
+                                                            >
+                                                                <mat-option
+                                                                    *ngFor="let code of instructionCodes"
+                                                                    [value]="code.code"
+                                                                >
+                                                                    {{
+                                                                        code.code
+                                                                            ? code.code + ' - ' + code.description
+                                                                            : code.description
+                                                                    }}
+                                                                </mat-option>
+                                                            </mat-select>
+                                                            <!-- Textarea for Location and Address fields -->
+                                                            <textarea
+                                                                *ngIf="
+                                                                    element.finFormat === '35x' ||
+                                                                    element.name === 'Location' ||
+                                                                    element.name === 'Name' ||
+                                                                    element.name === 'Address' ||
+                                                                    element.name === 'Name and Address' ||
+                                                                    element.name === 'Number/Name and Address'
+                                                                "
+                                                                matInput
+                                                                [formControlName]="element.name"
+                                                                [placeholder]="element.finFormat!"
+                                                                class="multiline-textarea"
+                                                                rows="4"
+                                                                [readonly]="mode === 'readonly'"
+                                                            ></textarea>
+                                                            <mat-select
+                                                                *ngIf="element.name === 'Instruction Code'"
+                                                                [formControlName]="element.name"
+                                                                (selectionChange)="onSplitFieldChange(field.name)"
+                                                            >
+                                                                <mat-option
+                                                                    *ngFor="let code of instructionCodes"
+                                                                    [value]="code.code"
+                                                                >
+                                                                    {{
+                                                                        code.code
+                                                                            ? code.code + ' - ' + code.description
+                                                                            : code.description
+                                                                    }}
+                                                                </mat-option>
+                                                            </mat-select>
+                                                            <ng-container
+                                                                *ngIf="
+                                                                    element.name === 'Narrative' ||
+                                                                    element.name === 'Narrative Structured Format'
+                                                                "
+                                                            >
+                                                                <textarea
+                                                                    matInput
+                                                                    [formControlName]="element.name"
+                                                                    class="multiline-textarea"
+                                                                    rows="6"
+                                                                    [placeholder]="element.finFormat!"
+                                                                    (input)="onSplitFieldChange(field.name)"
+                                                                    [readonly]="mode === 'readonly'"
+                                                                ></textarea>
+                                                            </ng-container>
+                                                            <!-- Default text input -->
+                                                            <input
+                                                                *ngIf="
+                                                                    element.MetaType !== 'DateTime' &&
+                                                                    element.MetaType !== 'Code' &&
+                                                                    element.name !== 'Currency' &&
+                                                                    element.name !== 'Sign' &&
+                                                                    element.finFormat !== '4!a2!a2!c[3!c]' &&
+                                                                    element.finFormat !== '4*35x' &&
+                                                                    element.name !== 'Location' &&
+                                                                    element.name !== 'Name' &&
+                                                                    element.name !== 'Address' &&
+                                                                    element.name !== 'Instruction Code' &&
+                                                                    element.name !== 'Narrative' &&
+                                                                    element.name !== 'Narrative Structured Format'
+                                                                "
+                                                                type="text"
+                                                                matInput
+                                                                [formControlName]="element.name"
+                                                                [placeholder]="element.finFormat!"
+                                                                (input)="onSplitFieldChange(field.name)"
+                                                                [readonly]="mode === 'readonly'"
+                                                            />
+
+                                                            <!-- Single combined hint -->
+                                                            <mat-hint *ngIf="element.finFormat">
+                                                                {{
+                                                                    element?.finFormat
+                                                                        ? 'Format: ' + element.finFormat
+                                                                        : ''
+                                                                }}
+                                                            </mat-hint>
+
+                                                            <!-- Error messages -->
+                                                            <mat-error
+                                                                *ngIf="
+                                                                    bodyForm.get(field.name)?.get(element.name)
+                                                                        ?.errors?.['pattern']
+                                                                "
+                                                            >
+                                                                {{ getFormatErrorMessage(element.finFormat!) }}
+                                                            </mat-error>
+                                                            <mat-error
+                                                                *ngIf="
+                                                                    bodyForm.get(field.name)?.get(element.name)
+                                                                        ?.errors?.['minlength']
+                                                                "
+                                                            >
+                                                                Minimum length is
+                                                                {{ element.minLength }}
+                                                            </mat-error>
+                                                            <mat-error
+                                                                *ngIf="
+                                                                    bodyForm.get(field.name)?.get(element.name)
+                                                                        ?.errors?.['maxlength']
+                                                                "
+                                                            >
+                                                                Maximum length is
+                                                                {{ element.maxLength }}
+                                                            </mat-error>
+                                                        </mat-form-field>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Regular input for subfields without elements -->
+                                            <mat-form-field
+                                                *ngIf="!subfield.constraints?.elements?.length"
+                                                appearance="outline"
+                                                class="subfield-input"
+                                                [class.readonly-field]="mode === 'readonly'"
+                                                [class.repetitive-field]="subfield.maxOccurs === 'unbounded'"
+                                                [class.required-field-container]="
+                                                    isFieldRequired(field.name) || field?.minOccurs === '1'
+                                                "
+                                            >
+                                                <mat-label
+                                                    [ngClass]="{
+                                                        'required-field-label':
+                                                            isFieldRequired(field.name) || field?.minOccurs === '1',
+                                                    }"
+                                                >
+                                                    <span *ngIf="field?.minOccurs === '1'" class="required-indicator"
+                                                        >[Required]</span
+                                                    >
+                                                    {{ subfield.description }}
+                                                    <span
+                                                        *ngIf="subfield.maxOccurs === 'unbounded'"
+                                                        class="repetitive-tag"
+                                                        >[Repetitive]</span
+                                                    >
+                                                </mat-label>
+                                                <input
+                                                    matInput
+                                                    [formControlName]="subfield.name"
+                                                    [placeholder]="subfield.sous_description || ''"
+                                                    [readonly]="mode === 'readonly'"
+                                                />
+                                                <!-- Single combined hint -->
+                                                <mat-hint *ngIf="subfield.constraints?.finFormat">
+                                                    {{
+                                                        subfield.constraints?.finFormat
+                                                            ? 'Format: ' + subfield.constraints.finFormat
+                                                            : ''
+                                                    }}
+                                                </mat-hint>
+                                                <!-- Error messages -->
+                                                <mat-error *ngIf="bodyForm.get(subfield.name)?.hasError('pattern')">
+                                                    {{ getFormatErrorMessage(subfield.constraints?.finFormat!) }}
+                                                </mat-error>
+                                                <mat-error *ngIf="bodyForm.get(subfield.name)?.hasError('required')">
+                                                    {{ subfield.description }}
+                                                    is required
+                                                </mat-error>
+                                                <mat-error *ngIf="bodyForm.get(subfield.name)?.hasError('minlength')">
+                                                    Minimum length is
+                                                    {{ subfield.constraints?.minLength }}
+                                                    characters
+                                                </mat-error>
+                                                <mat-error *ngIf="bodyForm.get(subfield.name)?.hasError('maxlength')">
+                                                    Maximum length is
+                                                    {{ subfield.constraints?.maxLength }}
+                                                    characters
+                                                </mat-error>
+                                            </mat-form-field>
+                                        </ng-container>
+                                    </ng-container>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </mat-card-content>
+    </mat-card>
+</ng-container>
+
+<ng-template #loadingSkeleton>
+    <app-message-body-form-skeleton></app-message-body-form-skeleton>
+</ng-template>

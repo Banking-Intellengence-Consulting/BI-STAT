@@ -1,0 +1,29 @@
+<div class="notifications-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="mb-0">Latest Notifications</h4>
+      <a   [routerLink]="['/notifications']" routerLinkActive="router-link-active"   class="view-all-link">View All</a> 
+    </div>
+
+
+    <div class="activity-timeline">
+      <div
+        class="activity-item bg-white"
+        *ngFor="let notification of notifications; let i = index"
+       
+      >
+        <div class="d-flex gap-3">
+          <div class="activity-icon">
+            <i class="fas fa-bell"></i> 
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+              <h6 class="mb-0 notification-message">{{ notification.message }}</h6> 
+              <span class="activity-date">
+                {{ notification.creationTime | date: 'short' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
